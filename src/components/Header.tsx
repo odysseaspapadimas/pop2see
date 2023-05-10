@@ -1,0 +1,212 @@
+import {
+  Header as MantineHeader,
+  Burger,
+  MediaQuery,
+  Container,
+  Modal,
+  Avatar,
+  Menu,
+  Divider,
+  Group,
+  Drawer,
+  type TabsValue,
+  ActionIcon,
+  useMantineColorScheme,
+} from "@mantine/core";
+import { useState } from "react";
+import { useSession, signOut } from "next-auth/react";
+import { type Session } from "next-auth";
+import Link from "next/link";
+import SigninWithGoogle from "./ui/SigninWithGoogle";
+import { IconSun, IconMoonStars } from "@tabler/icons-react";
+
+const Header = () => {
+  const [opened, setOpened] = useState(false);
+  const [navOpened, setNavOpened] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabsValue>("sign-in"); //Tab for sign-in/up modal
+
+  const { data: session } = useSession();
+
+  return (
+    <>
+      <MantineHeader height={70}>
+        <Container className="grid h-full ">
+          <Group position="apart">
+            <MediaQuery
+              largerThan="sm"
+              styles={{ display: "none" }}
+              className=""
+            >
+              <Burger
+                opened={navOpened}
+                onClick={() => setNavOpened((o) => !o)}
+                size="sm"
+              />
+            </MediaQuery>
+            <Link href="/" className="mx-auto text-2xl font-bold sm:mx-0">
+              {/*pt-3 -mr-4 */}
+              Pop2see
+              {/* <Image src="/logo.png" width={187.31} height={30} layout="fixed" /> */}
+            </Link>
+
+            <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
+              <div className="ml-4 mr-auto flex-1">
+                <NavLinks session={session} />
+              </div>
+            </MediaQuery>
+
+            <Group>
+              <ColorSwitch />
+
+              <Menu
+                position="bottom-end"
+                withArrow
+                classNames={{ item: "text-base" }}
+              >
+                <Menu.Target>
+                  <div className="cursor-pointer">
+                    <div className="rounded-sm border border-transparent hover:border-primary">
+                      <Avatar
+                        src={session?.user?.image}
+                        className="rounded-sm"
+                      />
+                    </div>
+                  </div>
+                </Menu.Target>
+                <Menu.Dropdown className="-translate-x-[8px]">
+                  {session ? (
+                    <>
+                      <Menu.Item component={Link} href={``}>
+                        <p className="text-lg font-semibold ">
+                          {session.user.name}
+                        </p>
+                      </Menu.Item>
+                      <Divider my="xs" className="" />
+
+                      <Menu.Item disabled={true}>Settings</Menu.Item>
+
+                      <Divider my="xs" labelPosition="center" />
+                      <Menu.Item onClick={() => void signOut()}>
+                        Sign-out
+                      </Menu.Item>
+                    </>
+                  ) : (
+                    <>
+                      <Menu.Item
+                        onClick={() => {
+                          setOpened(true);
+                          setActiveTab("sign-in");
+                        }}
+                      >
+                        Sign-in
+                      </Menu.Item>
+                      <Divider />
+                      <Menu.Item
+                        onClick={() => {
+                          setOpened(true);
+                          setActiveTab("sign-up");
+                        }}
+                      >
+                        Sign-up
+                      </Menu.Item>
+                    </>
+                  )}
+                </Menu.Dropdown>
+              </Menu>
+            </Group>
+          </Group>
+        </Container>
+      </MantineHeader>
+
+      <Modal
+        closeOnClickOutside={true}
+        opened={opened}
+        onClose={() => setOpened(false)}
+      >
+        <SigninWithGoogle />
+      </Modal>
+
+      <Drawer
+        opened={navOpened}
+        onClose={() => setNavOpened(false)}
+        onClick={() => setNavOpened(false)}
+        withCloseButton={false}
+        withinPortal={false}
+        closeOnClickOutside
+        classNames={{
+          inner: "paper-parent",
+        }}
+        styles={{
+          inner: {
+            width: "75%",
+          },
+          overlay: {
+            top: "70px",
+          },
+        }}
+      >
+        <NavLinks session={session} />
+      </Drawer>
+    </>
+  );
+};
+
+export default Header;
+
+const NavLinks = ({ session }: { session: Session | null }) => (
+  <div className="flex flex-col items-center space-y-4 text-xl sm:text-base md:flex-row md:space-x-4 md:space-y-0">
+    <Link href="/">
+      <span className="whitespace-nowrap font-semibold text-gray-300 hover:text-white">
+        Nav 1
+      </span>
+    </Link>
+    <Link href="/">
+      <span className="whitespace-nowrap font-semibold text-gray-300 hover:text-white">
+        Nav 2
+      </span>
+    </Link>
+
+    {session && (
+      <Link href="/calendar">
+        <span className="whitespace-nowrap font-semibold text-gray-300 hover:text-white">
+          Calendar
+        </span>
+      </Link>
+    )}
+  </div>
+);
+
+const Notifications = ({ num }: { num: number }) => (
+  <div className="ml-6 grid h-5 w-5 place-items-center rounded-full bg-primary text-xs font-medium">
+    {num}
+  </div>
+);
+
+const ColorSwitch = () => {
+  const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+
+  return (
+    <Group position="center" my="xl">
+      <ActionIcon
+        onClick={() => toggleColorScheme()}
+        size="lg"
+        sx={(theme) => ({
+          backgroundColor:
+            theme.colorScheme === "dark"
+              ? theme.colors.dark[6]
+              : theme.colors.gray[0],
+          color:
+            theme.colorScheme === "dark"
+              ? theme.colors.yellow[4]
+              : theme.colors.blue[6],
+        })}
+      >
+        {colorScheme === "dark" ? (
+          <IconSun size="1.2rem" />
+        ) : (
+          <IconMoonStars size="1.2rem" />
+        )}
+      </ActionIcon>
+    </Group>
+  );
+};

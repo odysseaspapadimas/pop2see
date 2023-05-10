@@ -1,0 +1,91 @@
+import { type AppType } from "next/app";
+import { type Session } from "next-auth";
+import { SessionProvider } from "next-auth/react";
+
+import { api } from "src/utils/api";
+
+import "src/styles/globals.css";
+import Header from "src/components/Header";
+import { SocketProvider } from "src/context/SocketContext";
+import { useColorScheme, useHotkeys, useLocalStorage } from "@mantine/hooks";
+import {
+  type ColorScheme,
+  ColorSchemeProvider,
+  Container,
+  MantineProvider,
+  createEmotionCache,
+} from "@mantine/core";
+
+const MyApp: AppType<{ session: Session | null }> = ({
+  Component,
+  pageProps: { session, ...pageProps },
+}) => {
+  const preferredColorScheme = useColorScheme();
+  const [colorScheme, setColorScheme] = useLocalStorage<ColorScheme>({
+    key: "mantine-color-scheme",
+    defaultValue: preferredColorScheme,
+    getInitialValueInEffect: true,
+  });
+
+  const toggleColorScheme = (value?: ColorScheme) =>
+    setColorScheme(value || (colorScheme === "dark" ? "light" : "dark"));
+
+  useHotkeys([["mod+J", () => toggleColorScheme()]]);
+
+  const myCache = createEmotionCache({ key: "mantine" });
+
+  return (
+    <SessionProvider session={session}>
+        <ColorSchemeProvider
+          colorScheme={colorScheme}
+          toggleColorScheme={toggleColorScheme}
+        >
+          <MantineProvider
+            emotionCache={myCache}
+            withGlobalStyles
+            withNormalizeCSS
+            theme={{
+              colors: {
+                dark: [
+                  "#FFFFFF",
+                  "#A6A7AB",
+                  "#909296",
+                  "#5C5F66",
+                  "#373A40",
+                  "#2C2E33",
+                  "#25262B",
+                  "#1A1B1E",
+                  "#141517",
+                  "#101113",
+                ],
+                light: [
+                  "#ffffff",
+                  "#e6e6e6",
+                  "#cccccc",
+                  "#b3b3b3",
+                  "#999999",
+                  "#808080",
+                  "#666666",
+                  "#4c4c4c",
+                  "#333333",
+                  "#191919",
+                ],
+              },
+              primaryColor: "light",
+              /** Put your mantine theme override here */
+              colorScheme: colorScheme,
+            }}
+          >
+            {/* <SocketProvider> */}
+              <Header />
+              <Container size="sm">
+                <Component {...pageProps} />
+              </Container>
+            {/* </SocketProvider> */}
+          </MantineProvider>
+        </ColorSchemeProvider>
+    </SessionProvider>
+  );
+};
+
+export default api.withTRPC(MyApp);
