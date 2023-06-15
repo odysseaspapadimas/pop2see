@@ -2,8 +2,12 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-    provider = "prisma-client-js"
+    provider        = "prisma-client-js"
     previewFeatures = ["jsonProtocol"]
+}
+
+generator zod {
+    provider = "zod-prisma-types"
 }
 
 datasource db {
@@ -13,12 +17,6 @@ datasource db {
     // https://next-auth.js.org/adapters/prisma#create-the-prisma-schema
     // https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#string
     url      = env("DATABASE_URL")
-}
-
-model Example {
-    id        String   @id @default(cuid())
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
 }
 
 // Necessary for Next auth
@@ -56,6 +54,44 @@ model User {
     image         String?
     accounts      Account[]
     sessions      Session[]
+
+    chats        Chat[]
+    promptOptions PromptOptions[]
+}
+
+model Chat {
+    id        String   @id @default(cuid())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    name      String?
+
+    user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    userId   String
+    messages Message[]
+}
+
+model Message {
+    id        String   @id @default(cuid())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    role    Role
+    content String
+
+    chat   Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+    chatId String
+}
+
+enum Role {
+    USER
+    SYSTEM
+    ASSISTANT
+}
+
+enum PromptOptions {
+    BRIEF
+    DYSLEXIA
+    DISTRACTIBILITY
 }
 
 model VerificationToken {

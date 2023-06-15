@@ -13,44 +13,37 @@ const Tensorflow = () => {
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
 
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment'} }).then((stream) => {
-      video.srcObject = stream;
-      video.play();
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: "environment" } })
+      .then((stream) => {
+        video.srcObject = stream;
+        video.play();
 
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      const modelPromise = cocossd.load();
+        const context = canvas.getContext("2d");
+        if (!context) return;
+        const modelPromise = cocossd.load();
 
-      modelPromise.then((model) => {
-        setInterval(() => {
-          const videoWidth = video.videoWidth;
-          const videoHeight = video.videoHeight;
-          canvas.width = videoWidth;
-          canvas.height = videoHeight;
-          context.drawImage(video, 0, 0, videoWidth, videoHeight);
-          model.detect(canvas).then((predictions) => {
-            console.log(predictions);
-            // code to draw bounding boxes around detected objects
-            drawRect(predictions, context);
-          });
-        }, 16);
+        modelPromise.then((model) => {
+          setInterval(() => {
+            const videoWidth = video.videoWidth;
+            const videoHeight = video.videoHeight;
+            canvas.width = videoWidth;
+            canvas.height = videoHeight;
+            context.drawImage(video, 0, 0, videoWidth, videoHeight);
+            model.detect(canvas).then((predictions) => {
+              console.log(predictions);
+              // code to draw bounding boxes around detected objects
+              drawRect(predictions, context);
+            });
+          }, 16);
+        });
       });
-    });
   }, [videoRef, canvasRef]);
 
   return (
-    <div className="flex flex-col justify-center items-center">
-      <video
-        
-        ref={videoRef}
-        autoPlay
-        muted
-        playsInline
-      />
-      <canvas
-        
-        ref={canvasRef}
-      />
+    <div className="flex flex-col items-center justify-center">
+      <video ref={videoRef} autoPlay muted playsInline />
+      <canvas ref={canvasRef} />
     </div>
   );
 };
@@ -71,14 +64,22 @@ const drawRect = (
     const prediction = predictions[i];
 
     if (prediction) {
-      if (prediction.score > 0.65 && prediction.class === "person") {
+      // if (prediction.score > 0.65 && prediction.class === "person") {
+      //   //text to speech
+      //   console.log('speak')
+      //   const utterance = new SpeechSynthesisUtterance(
+      //     "Hello, I am a robot. Please wear a mask."
+      //   );
+      //   speechSynthesis.speak(utterance);
+      // }
+
+      if (prediction.score > 0.65 && prediction.class === "bottle") {
         //text to speech
-        console.log('speak')
-        const utterance = new SpeechSynthesisUtterance(
-          "Hello, I am a robot. Please wear a mask."
-        );
+        console.log("speak");
+        const utterance = new SpeechSynthesisUtterance("Bottle found");
         speechSynthesis.speak(utterance);
       }
+
       const [x, y, width, height] = prediction.bbox;
       const text = `${prediction.class} (${Math.round(
         prediction.score * 100

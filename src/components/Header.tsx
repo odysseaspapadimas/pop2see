@@ -30,9 +30,9 @@ const Header = () => {
   return (
     <>
       <MantineHeader height={70}>
-        <Container className="grid h-full ">
+        <Container className="grid h-full">
           <Group position="apart">
-            <MediaQuery
+            {/* <MediaQuery
               largerThan="sm"
               styles={{ display: "none" }}
               className=""
@@ -42,16 +42,16 @@ const Header = () => {
                 onClick={() => setNavOpened((o) => !o)}
                 size="sm"
               />
-            </MediaQuery>
+            </MediaQuery> */}
             <Link href="/" className="mx-auto text-2xl font-bold sm:mx-0">
               {/*pt-3 -mr-4 */}
-              Pop2see
+              Pop2See
               {/* <Image src="/logo.png" width={187.31} height={30} layout="fixed" /> */}
             </Link>
 
             <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
               <div className="ml-4 mr-auto flex-1">
-                <NavLinks session={session} />
+                {/* <NavLinks session={session} /> */}
               </div>
             </MediaQuery>
 
@@ -76,16 +76,16 @@ const Header = () => {
                 <Menu.Dropdown className="-translate-x-[8px]">
                   {session ? (
                     <>
-                      <Menu.Item component={Link} href={``}>
+                      <Menu.Item component={Link} href={`/`}>
                         <p className="text-lg font-semibold ">
                           {session.user.name}
                         </p>
                       </Menu.Item>
                       <Divider my="xs" className="" />
 
-                      <Menu.Item disabled={true}>Settings</Menu.Item>
+                      {/* <Menu.Item disabled={true}>Settings</Menu.Item>
 
-                      <Divider my="xs" labelPosition="center" />
+                      <Divider my="xs" labelPosition="center" /> */}
                       <Menu.Item onClick={() => void signOut()}>
                         Sign-out
                       </Menu.Item>
@@ -145,7 +145,7 @@ const Header = () => {
           },
         }}
       >
-        <NavLinks session={session} />
+        {/* <NavLinks session={session} /> */}
       </Drawer>
     </>
   );
@@ -186,7 +186,7 @@ const ColorSwitch = () => {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
 
   return (
-    <Group position="center" my="xl">
+    <Group position="center">
       <ActionIcon
         onClick={() => toggleColorScheme()}
         size="lg"

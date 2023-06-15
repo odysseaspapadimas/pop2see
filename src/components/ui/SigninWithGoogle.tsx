@@ -6,7 +6,7 @@ const SigninWithGoogle = () => {
       <button
         aria-label="Continue with google"
         role="button"
-        onClick={() => void signIn("google")}
+        onClick={() => void signIn('google')}
         className="flex items-center rounded-lg border border-gray-700 bg-white px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-offset-1"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

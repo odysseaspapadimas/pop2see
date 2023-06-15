@@ -6,15 +6,20 @@ import { api } from "src/utils/api";
 
 import "src/styles/globals.css";
 import Header from "src/components/Header";
-import { SocketProvider } from "src/context/SocketContext";
 import { useColorScheme, useHotkeys, useLocalStorage } from "@mantine/hooks";
 import {
   type ColorScheme,
   ColorSchemeProvider,
-  Container,
   MantineProvider,
   createEmotionCache,
 } from "@mantine/core";
+import { Poppins } from "next/font/google";
+import AuthGuard from "src/helpers/AuthGuard";
+
+const poppins = Poppins({
+  weight: ["400", "500", "600", "700", "800", "900"],
+  subsets: ["latin"],
+});
 
 const MyApp: AppType<{ session: Session | null }> = ({
   Component,
@@ -36,54 +41,55 @@ const MyApp: AppType<{ session: Session | null }> = ({
 
   return (
     <SessionProvider session={session}>
-        <ColorSchemeProvider
-          colorScheme={colorScheme}
-          toggleColorScheme={toggleColorScheme}
+      <ColorSchemeProvider
+        colorScheme={colorScheme}
+        toggleColorScheme={toggleColorScheme}
+      >
+        <MantineProvider
+          emotionCache={myCache}
+          withGlobalStyles
+          withNormalizeCSS
+          theme={{
+            fontFamily: poppins.style.fontFamily,
+            colors: {
+              dark: [
+                "#FFFFFF",
+                "#A6A7AB",
+                "#909296",
+                "#5C5F66",
+                "#373A40",
+                "#2C2E33",
+                "#25262B",
+                "#1A1B1E",
+                "#141517",
+                "#101113",
+              ],
+              light: [
+                "#ffffff",
+                "#e6e6e6",
+                "#cccccc",
+                "#b3b3b3",
+                "#999999",
+                "#808080",
+                "#666666",
+                "#4c4c4c",
+                "#333333",
+                "#191919",
+              ],
+            },
+            primaryColor: "light",
+            /** Put your mantine theme override here */
+            colorScheme: colorScheme,
+          }}
         >
-          <MantineProvider
-            emotionCache={myCache}
-            withGlobalStyles
-            withNormalizeCSS
-            theme={{
-              colors: {
-                dark: [
-                  "#FFFFFF",
-                  "#A6A7AB",
-                  "#909296",
-                  "#5C5F66",
-                  "#373A40",
-                  "#2C2E33",
-                  "#25262B",
-                  "#1A1B1E",
-                  "#141517",
-                  "#101113",
-                ],
-                light: [
-                  "#ffffff",
-                  "#e6e6e6",
-                  "#cccccc",
-                  "#b3b3b3",
-                  "#999999",
-                  "#808080",
-                  "#666666",
-                  "#4c4c4c",
-                  "#333333",
-                  "#191919",
-                ],
-              },
-              primaryColor: "light",
-              /** Put your mantine theme override here */
-              colorScheme: colorScheme,
-            }}
-          >
-            {/* <SocketProvider> */}
-              <Header />
-              <Container size="sm">
-                <Component {...pageProps} />
-              </Container>
-            {/* </SocketProvider> */}
-          </MantineProvider>
-        </ColorSchemeProvider>
+          {/* <SocketProvider> */}
+          <Header />
+          <AuthGuard>
+            <Component {...pageProps} />
+          </AuthGuard>
+          {/* </SocketProvider> */}
+        </MantineProvider>
+      </ColorSchemeProvider>
     </SessionProvider>
   );
 };

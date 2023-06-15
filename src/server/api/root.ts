@@ -1,5 +1,7 @@
 import { createTRPCRouter } from "src/server/api/trpc";
-import { exampleRouter } from "src/server/api/routers/example";
+import { chatgptRouter } from "./routers/chatgpt";
+import { userRouter } from "./routers/user";
+import { ttsRouter } from "./routers/tts";
 
 /**
  * This is the primary router for your server.
@@ -7,7 +9,9 @@ import { exampleRouter } from "src/server/api/routers/example";
  * All routers added in /api/routers should be manually added here.
  */
 export const appRouter = createTRPCRouter({
-  example: exampleRouter,
+  chatgpt: chatgptRouter,
+  user: userRouter,
+  tts: ttsRouter,
 });
 
 // export type definition of API
