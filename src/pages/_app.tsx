@@ -84,7 +84,9 @@ const MyApp: AppType<{ session: Session | null }> = ({
         >
           {/* <SocketProvider> */}
           <Header />
+          <AuthGuard>
             <Component {...pageProps} />
+          </AuthGuard>
           {/* </SocketProvider> */}
         </MantineProvider>
       </ColorSchemeProvider>

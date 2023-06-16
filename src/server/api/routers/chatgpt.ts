@@ -7,7 +7,6 @@ import {
   CreateChatCompletionRequest,
 } from "openai";
 import { PrismaRoleSchema } from "src/utils/openai";
-import { TRPCError } from "@trpc/server";
 
 export const chatgptRouter = createTRPCRouter({
   sendMessage: protectedProcedure

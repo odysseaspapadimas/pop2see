@@ -34,13 +34,13 @@ const Tensorflow = () => {
 
         modelPromise.then((model) => {
           setLoadingModel(false);
-          let lastFrameTime = performance.now();
+          //let lastFrameTime = performance.now();
 
           setInterval(() => {
-            const currentTime = performance.now();
-            const deltaTime = currentTime - lastFrameTime;
-            const fps = 1000 / deltaTime;
-            lastFrameTime = currentTime;
+            // const currentTime = performance.now();
+            // const deltaTime = currentTime - lastFrameTime;
+            // const fps = 1000 / deltaTime;
+            // lastFrameTime = currentTime;
 
             const videoWidth = video.videoWidth;
             const videoHeight = video.videoHeight;
