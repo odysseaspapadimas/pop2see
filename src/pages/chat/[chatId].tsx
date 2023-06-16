@@ -124,7 +124,7 @@ const ChatPage = () => {
                   key={message.id}
                   className={`${
                     message.role === "USER" ? "bg-blue-600" : "bg-gray-700"
-                  } relative px-12 py-6`}
+                  } relative px-6 sm:px-12 py-6`}
                 >
                   <div className="flex items-center space-x-4 ">
                     <Image

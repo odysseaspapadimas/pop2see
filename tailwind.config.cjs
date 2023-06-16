@@ -48,7 +48,7 @@ module.exports = {
       },
       height: {
         "screen-header": "calc(100vh - 70px)",
-        "screen-header-chat-title": "calc(100dvh - 130px)",
+        "screen-header-chat-title": "calc(100dvh - 132.25px)",
       },
       borderRadius: {
         lg: "var(--radius)",

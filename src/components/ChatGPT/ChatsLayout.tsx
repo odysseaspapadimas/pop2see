@@ -92,7 +92,7 @@ const ChatsLayout = ({ children }: Props) => {
             />
           </div>
           {chatId &&
-          <Text title="Chat title" fz="lg" className="flex-2 text-center">
+          <Text title="Chat title" fz="lg" className="flex-2 text-center truncate mx-1">
             {chats.data?.find((chat) => chat.id === chatId)?.name ?? "Chat"}
           </Text>
 }
