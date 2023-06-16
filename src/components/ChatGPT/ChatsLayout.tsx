@@ -11,12 +11,10 @@ import {
   Text,
 } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
-import { inferProcedureOutput, inferRouterOutputs } from "@trpc/server";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Chat } from "prisma/generated/zod";
 import { useState } from "react";
-import { AppRouter } from "src/server/api/root";
 import { api } from "src/utils/api";
 
 type Props = {
@@ -28,6 +26,7 @@ const ChatsLayout = ({ children }: Props) => {
 
   const utils = api.useContext();
   const chats = api.chatgpt.getChats.useQuery();
+
   const deleteChat = api.chatgpt.deleteChat.useMutation({
     onSuccess: () => {
       router.push("/chat");
@@ -35,7 +34,7 @@ const ChatsLayout = ({ children }: Props) => {
     },
   });
 
-  const chatId = router.query.chatId as string;
+  const chatId = router.query.chatId as string | undefined;
 
   const handleDelete = async (chatId: string) => [
     deleteChat.mutate({ chatId }),
@@ -84,7 +83,7 @@ const ChatsLayout = ({ children }: Props) => {
       </Drawer>
 
       <Container w="100%">
-        <div className="flex py-4 md:hidden">
+        <div className="flex items-center py-4 md:hidden">
           <div className="flex-1 text-left">
             <Burger
               opened={navOpened}
@@ -93,8 +92,8 @@ const ChatsLayout = ({ children }: Props) => {
             />
           </div>
           {chatId &&
-          <Text title="Chat title" fz="lg" className="flex-1 text-center">
-            Chat
+          <Text title="Chat title" fz="lg" className="flex-2 text-center">
+            {chats.data?.find((chat) => chat.id === chatId)?.name ?? "Chat"}
           </Text>
 }
           <div className="flex-1 text-right"></div>
@@ -109,7 +108,7 @@ export default ChatsLayout;
 type SidebarProps = {
   chats: Chat[] | undefined;
   chatLoading: boolean;
-  chatId: string;
+  chatId: string | undefined;
   handleDelete: (chatId: string) => void;
 };
 

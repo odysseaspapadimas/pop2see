@@ -43,7 +43,7 @@ const Header = () => {
                 size="sm"
               />
             </MediaQuery> */}
-            <Link href="/" className="mx-auto text-2xl font-bold sm:mx-0">
+            <Link href="/" className="text-2xl font-bold sm:mx-0">
               {/*pt-3 -mr-4 */}
               Pop2See
               {/* <Image src="/logo.png" width={187.31} height={30} layout="fixed" /> */}

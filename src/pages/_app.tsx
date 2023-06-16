@@ -77,16 +77,14 @@ const MyApp: AppType<{ session: Session | null }> = ({
                 "#191919",
               ],
             },
-            primaryColor: "light",
+            primaryColor: "blue",
             /** Put your mantine theme override here */
             colorScheme: colorScheme,
           }}
         >
           {/* <SocketProvider> */}
           <Header />
-          <AuthGuard>
             <Component {...pageProps} />
-          </AuthGuard>
           {/* </SocketProvider> */}
         </MantineProvider>
       </ColorSchemeProvider>

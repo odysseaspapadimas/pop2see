@@ -7,6 +7,7 @@ import {
   CreateChatCompletionRequest,
 } from "openai";
 import { PrismaRoleSchema } from "src/utils/openai";
+import { TRPCError } from "@trpc/server";
 
 export const chatgptRouter = createTRPCRouter({
   sendMessage: protectedProcedure
@@ -45,9 +46,9 @@ export const chatgptRouter = createTRPCRouter({
           .sort(customSort)
           .map((option) => systemPrompt[option])
           .join(" ");
-      
-        if(promptOptions.length > 2) {
-          promptOptions += " Here is my question/statement:"
+
+        if (promptOptions.length > 2) {
+          promptOptions += " Here is my question/statement:";
         }
 
         messages.unshift({ role: "system", content: promptOptions });
@@ -60,6 +61,9 @@ export const chatgptRouter = createTRPCRouter({
 
       const result = await openai.createChatCompletion(payload);
 
+      console.log(result.status + " " + result.statusText, 'status')
+
+      console.log(result, 'result')
 
       const systemMessage = result.data.choices[0];
 
@@ -85,7 +89,7 @@ export const chatgptRouter = createTRPCRouter({
           messages: [
             {
               role: "system",
-              content: `Given this first prompt: ${input.message}, generate a name for this chat.`,
+              content: `Given the first two messages: ${messages[0]?.content} ${messages[1]?.content}, name this conversation with a maximum of 6 words.`,
             },
           ],
         });

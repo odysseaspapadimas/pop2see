@@ -1,5 +1,5 @@
 import { Button, Card } from "@mantine/core";
-import { IconMessageCircle, IconScan } from "@tabler/icons-react";
+import { IconMessageCircle, IconScan, IconScanEye } from "@tabler/icons-react";
 import { type NextPage } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -12,23 +12,32 @@ const Home: NextPage = () => {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <main className="flex flex-col w-full justify-center items-center space-y-4 sm:space-y-0 sm:space-x-8 sm:flex-row p-4">
-        <Card shadow="sm" radius="md" withBorder w={200} >
+        <Card shadow="sm" radius="md" withBorder w={250} >
           <div className="flex items-center justify-center pb-3 pt-2">
             <IconMessageCircle size={32} />
           </div>
 
           <Button component={Link} href="/chat" fullWidth>
-            Go to chat
+            Go to Chat
           </Button>
         </Card>
 
-        <Card shadow="sm" radius="md" withBorder w={200} >
+        <Card shadow="sm" radius="md" withBorder w={250} >
           <div className="flex items-center justify-center pb-3 pt-2">
             <IconScan size={32} />
           </div>
 
           <Button component={Link} href="/qr" fullWidth>
             Go to QR Scanner
+          </Button>
+        </Card>
+        <Card shadow="sm" radius="md" withBorder w={250} >
+          <div className="flex items-center justify-center pb-3 pt-2">
+            <IconScanEye size={32} />
+          </div>
+
+          <Button component={Link} href="/detection" fullWidth className="whitespace-pre-line">
+            Go to Object Detection
           </Button>
         </Card>
       </main>

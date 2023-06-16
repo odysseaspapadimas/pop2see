@@ -8,6 +8,10 @@ const Tensorflow = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  const [loadingModel, setLoadingModel] = useState(true);
+
+  const [predictions, setPredictions] = useState<cocossd.DetectedObject[]>([]);
+
   useEffect(() => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -22,28 +26,91 @@ const Tensorflow = () => {
         const context = canvas.getContext("2d");
         if (!context) return;
         const modelPromise = cocossd.load();
+        function checkRepeatedPredictions(
+          currentPredictions: cocossd.DetectedObject[]
+        ) {
+          setPredictions((prev) => [...prev, ...currentPredictions]);
+        }
 
         modelPromise.then((model) => {
+          setLoadingModel(false);
+          let lastFrameTime = performance.now();
+
           setInterval(() => {
+            const currentTime = performance.now();
+            const deltaTime = currentTime - lastFrameTime;
+            const fps = 1000 / deltaTime;
+            lastFrameTime = currentTime;
+
             const videoWidth = video.videoWidth;
             const videoHeight = video.videoHeight;
             canvas.width = videoWidth;
             canvas.height = videoHeight;
             context.drawImage(video, 0, 0, videoWidth, videoHeight);
-            model.detect(canvas).then((predictions) => {
-              console.log(predictions);
-              // code to draw bounding boxes around detected objects
-              drawRect(predictions, context);
-            });
-          }, 16);
+            model
+              .detect(canvas)
+              .then((predictions) => {
+                // code to draw bounding boxes around detected objects
+                drawRect(predictions, context);
+                checkRepeatedPredictions(predictions);
+
+                // Display FPS on the canvas
+                // context.fillStyle = "white";
+                // context.font = "20px Arial";
+                // context.fillText(`FPS: ${fps.toFixed(2)}`, 10, 30); // Change the x, y position according to where you want to show FPS on canvas
+              })
+              .catch((err) => {
+                console.log(err);
+              });
+          }, 32);
         });
       });
   }, [videoRef, canvasRef]);
 
+  useEffect(() => {
+    // loop through predictions and check if there are any repeated predictions more than 5 times
+    // if there are, then print the specific repeated prediction and delete the predictions array
+
+    const checkRepeatedPredictions = (predictions: cocossd.DetectedObject[]) => {
+      const counts: { [key: string]: number } = {};
+
+      for (const prediction of predictions) {
+        if (prediction.score > 0.7) {
+          counts[prediction.class] = (counts[prediction.class] || 0) + 1;
+        }
+      }
+
+      for (const key in counts) {
+        //@ts-ignore
+        if (counts[key] > 10) {
+          return key;
+        }
+      }
+
+      return null;
+    };
+
+    if (predictions.length > 10) {
+      const repeatedPrediction = checkRepeatedPredictions(predictions);
+
+      if (repeatedPrediction) {
+        console.log(repeatedPrediction);
+        const utterance = new SpeechSynthesisUtterance(
+          repeatedPrediction + " found"
+        );
+        speechSynthesis.speak(utterance);
+        setPredictions([]); // You may need to change this to a prop function passed down from parent component if predictions state is managed in parent component
+      }
+    }
+  }, [predictions]);
+
   return (
-    <div className="flex flex-col items-center justify-center">
-      <video ref={videoRef} autoPlay muted playsInline />
-      <canvas ref={canvasRef} />
+    <div className="mx-auto w-screen sm:w-3/4 md:w-2/6">
+      <video ref={videoRef} autoPlay muted playsInline className="hidden" />
+      {loadingModel && (
+        <p className="p-4 text-center">Please wait while we&apos;re loading</p>
+      )}
+      <canvas ref={canvasRef} className="max-w-full" />
     </div>
   );
 };
@@ -55,7 +122,7 @@ const drawRect = (
   context: CanvasRenderingContext2D
 ) => {
   // Loop through each prediction
-  context.font = "16px Arial";
+  context.font = "22px Arial";
   context.strokeStyle = "#00FF00";
   context.lineWidth = 2;
   context.fillStyle = "#00FF00";
@@ -64,22 +131,6 @@ const drawRect = (
     const prediction = predictions[i];
 
     if (prediction) {
-      // if (prediction.score > 0.65 && prediction.class === "person") {
-      //   //text to speech
-      //   console.log('speak')
-      //   const utterance = new SpeechSynthesisUtterance(
-      //     "Hello, I am a robot. Please wear a mask."
-      //   );
-      //   speechSynthesis.speak(utterance);
-      // }
-
-      if (prediction.score > 0.65 && prediction.class === "bottle") {
-        //text to speech
-        console.log("speak");
-        const utterance = new SpeechSynthesisUtterance("Bottle found");
-        speechSynthesis.speak(utterance);
-      }
-
       const [x, y, width, height] = prediction.bbox;
       const text = `${prediction.class} (${Math.round(
         prediction.score * 100

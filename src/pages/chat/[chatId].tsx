@@ -1,4 +1,4 @@
-import { ActionIcon, Center, Loader, ScrollArea, Text } from "@mantine/core";
+import { ActionIcon, Center, Loader, ScrollArea } from "@mantine/core";
 import { Prism } from "@mantine/prism";
 import { IconVolume } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
@@ -40,13 +40,14 @@ const ChatPage = () => {
   });
 
   useEffect(() => {
-    if (!viewportRef.current) return;
+    if (!viewportRef.current || !chatId) return;
     console.log("scroll");
     scrollToBottom({ behavior: "auto" });
   }, [viewportRef, chatId]);
 
   useEffect(() => {
     if (!chat.data) return;
+    scrollToBottom({ behavior: "auto" });
 
     if (
       chat.data.messages.length === 1 &&
@@ -106,7 +107,7 @@ const ChatPage = () => {
         <title>{chat.data?.name ?? "Chat"}</title>
       </Head>
       <ChatsLayout>
-        <div className="relative flex h-screen-header-chat-title md:h-screen-header w-full flex-1 flex-col items-center">
+        <div className="relative flex h-screen-header-chat-title w-full flex-1 flex-col items-center md:h-screen-header">
           {chat.isLoading ? (
             <Center className="h-full">
               <Loader variant="dots" size="lg" color="blue" />
@@ -141,7 +142,7 @@ const ChatPage = () => {
                       {message.role === "USER" ? (
                         <p>{message.content}</p>
                       ) : (
-                        <span>
+                        <>
                           <div className="absolute right-3 top-3">
                             <ActionIcon
                               loading={getAudio.isLoading}
@@ -163,13 +164,13 @@ const ChatPage = () => {
                                 key={index}
                                 // @ts-ignore
                                 language={text.split("\n")[0]}
-                                className="w-full"
+                                className=""
                               >
                                 {text.split("\n").slice(1).join("\n")}
                               </Prism>
                             )
                           )}
-                        </span>
+                        </>
                       )}
                     </div>
                   </div>
