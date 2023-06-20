@@ -30,16 +30,17 @@ const QRCodeReader = () => {
     <div>
       <div className="mx-auto sm:w-3/4 md:w-2/6">
         <QrScanner
+        onResult={(res) => console.log(res, 'res')}
           onDecode={animate ? undefined : handleDecode}
           onError={(error) => console.log(error?.message)}
         />
       </div>
 
-      <div className="flex justify-center items-center mt-4">
+      <div className="flex justify-center items-center flex-wrap mt-4">
         <p
           className={`${
-            animate ? "animate-pulse" : ""
-          } p-2 text-center text-3xl font-semibold`}
+            animate ? "" : ""
+          } p-2 text-center text-3xl font-semibold whitespace-pre-line break-all`}
         >
           {data}
         </p>
