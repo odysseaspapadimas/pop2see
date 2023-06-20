@@ -1,0 +1,77 @@
+import { ActionIcon } from "@mantine/core";
+import { Prism } from "@mantine/prism";
+import { IconVolume } from "@tabler/icons-react";
+import { Message } from "ai";
+import Image from "next/image";
+import { useRef } from "react";
+import { api } from "src/utils/api";
+
+type Props = {
+  message: Message;
+  imageSrc: string;
+};
+
+const ChatMessage = ({ message, imageSrc }: Props) => {
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const getAudio = api.tts.getAudio.useMutation({
+    onSuccess: ({ audioUrl }) => {
+      if (!audioRef.current) return;
+      audioRef.current.src = audioUrl;
+      audioRef.current.play();
+    },
+  });
+
+  return (
+    <div
+      key={message.id}
+      className={`${
+        message.role === "user" ? "bg-blue-600" : "bg-gray-700"
+      } relative px-6 py-6 sm:px-12`}
+    >
+      <div className="flex items-center space-x-4 ">
+        <Image
+          src={imageSrc}
+          alt="Role Image"
+          width={30}
+          height={30}
+          className="self-start rounded-md"
+        />
+        <div>
+          {message.role === "user" ? (
+            <p>{message.content}</p>
+          ) : (
+            <>
+              <div className="absolute right-3 top-3">
+                <ActionIcon
+                  loading={getAudio.isLoading}
+                  onClick={() => getAudio.mutate({ content: message.content })}
+                >
+                  <IconVolume />
+                </ActionIcon>
+                <audio ref={audioRef}></audio>
+              </div>
+              {message.content.split("```").map((text, index) =>
+                index % 2 === 0 ? (
+                  <p className="whitespace-pre-line" key={index}>
+                    {text}
+                  </p>
+                ) : (
+                  <Prism
+                    key={index}
+                    // @ts-ignore
+                    language={text.split("\n")[0]}
+                    className=""
+                  >
+                    {text.split("\n").slice(1).join("\n")}
+                  </Prism>
+                )
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+export default ChatMessage;

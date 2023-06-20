@@ -1,32 +1,30 @@
 import { Checkbox, Menu, Textarea } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
 import { IconSend } from "@tabler/icons-react";
-import { Session } from "next-auth";
 import { PromptOptionsSchema } from "prisma/generated/zod";
-import { FormEventHandler, KeyboardEvent } from "react";
-import { SessionUpdate } from "src/server/auth";
 import { api } from "src/utils/api";
-import RecordAudio from './RecordAudio';
+import RecordAudio from "./RecordAudio";
 
 type ChatInputProps = {
   isLoading: boolean;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
-  handleSubmit: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
-  session: Session | null;
-  updateSession: SessionUpdate;
+  input: string;
+  setInput: React.Dispatch<React.SetStateAction<string>>;
+  handleInputChange: (e: any) => void;
+  formRef: React.RefObject<HTMLFormElement>;
 };
 
 const ChatInput = ({
   isLoading,
-  inputRef,
-  handleSubmit,
-  session,
-  updateSession,
+  input,
+  setInput,
+  handleInputChange,
+  formRef,
 }: ChatInputProps) => {
   return (
     <Textarea
       disabled={isLoading}
-      ref={inputRef}
+      value={input}
+      onChange={handleInputChange}
       placeholder="Send a message."
       autoComplete="off"
       size="lg"
@@ -34,15 +32,14 @@ const ChatInput = ({
       maxRows={5}
       onKeyDown={(e) => {
         if (e.key === "Enter" && !e.shiftKey) {
-          handleSubmit(e);
+          // handleSubmit(e);
+          formRef.current?.requestSubmit();
         }
       }}
       rightSection={
         <TextAreaRightSection
-          handleSubmit={handleSubmit}
-          session={session}
-          updateSession={updateSession}
-          inputRef={inputRef}
+          setInput={setInput}
+          formRef={formRef}
         />
       }
       rightSectionWidth={125}
@@ -52,21 +49,24 @@ const ChatInput = ({
 export default ChatInput;
 
 type RightSectionProps = {
-  handleSubmit: FormEventHandler;
-  session: Session | null;
-  updateSession: SessionUpdate;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  setInput: React.Dispatch<React.SetStateAction<string>>;
+  formRef: React.RefObject<HTMLFormElement>;
 };
 
 const TextAreaRightSection = ({
-  handleSubmit,
-  session,
-  updateSession,
-  inputRef
+  setInput,
+  formRef,
 }: RightSectionProps) => {
+  const utils = api.useContext();
+
+  const getPromptOptions = api.user.getPromptOptions.useQuery();
+
   const updatePromptOptions = api.user.updatePromptOptions.useMutation({
+    onMutate: ({ promptOptions }) => {
+      utils.user.getPromptOptions.setData(undefined, () => promptOptions);
+    },
     onSuccess: () => {
-      updateSession();
+      getPromptOptions.refetch();
     },
   });
 
@@ -78,9 +78,12 @@ const TextAreaRightSection = ({
 
   return (
     <div className="mx-4 flex items-center space-x-4">
-      <RecordAudio inputRef={inputRef} />
+      <RecordAudio setInput={setInput} />
 
-      <IconSend className="cursor-pointer" onClick={handleSubmit} />
+      <IconSend
+        className="cursor-pointer"
+        onClick={() => formRef.current?.requestSubmit()}
+      />
 
       <Menu position="top-end" offset={24} withinPortal withArrow>
         <Menu.Target>
@@ -90,22 +93,18 @@ const TextAreaRightSection = ({
         <Menu.Dropdown px={8} pb={16}>
           <Menu.Label mb={6}>Prompt Options</Menu.Label>
 
-          {session ? (
-            <Checkbox.Group
-              value={session.user.promptOptions || []}
-              onChange={handleChange}
-              className="flex flex-col space-y-6"
-            >
-              <Checkbox value="BRIEF" label="Brief answers" />
-              <Checkbox value="DYSLEXIA" label="Dyslexia-Friendly Answers" />
-              <Checkbox
-                value="DISTRACTIBILITY"
-                label="Distractibility-Friendly Answers"
-              />
-            </Checkbox.Group>
-          ) : (
-            <div></div>
-          )}
+          <Checkbox.Group
+            value={getPromptOptions.data || []}
+            onChange={handleChange}
+            className="flex flex-col space-y-6"
+          >
+            <Checkbox value="BRIEF" label="Brief answers" />
+            <Checkbox value="DYSLEXIA" label="Dyslexia-Friendly Answers" />
+            <Checkbox
+              value="DISTRACTIBILITY"
+              label="Distractibility-Friendly Answers"
+            />
+          </Checkbox.Group>
         </Menu.Dropdown>
       </Menu>
     </div>

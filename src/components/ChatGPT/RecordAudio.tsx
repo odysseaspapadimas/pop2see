@@ -9,9 +9,9 @@ const recorder = new MicRecorder({
 });
 
 const RecordAudio = ({
-  inputRef,
+  setInput,
 }: {
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  setInput: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const theme = useMantineTheme();
   const getTranscript = async (audioData: Blob) => {
@@ -67,8 +67,7 @@ const RecordAudio = ({
           });
 
           const text = await getTranscript(file);
-          if (!inputRef.current) return;
-          inputRef.current.value = text;
+          setInput(text);
           console.log(text, "text");
         })
         .catch((e: Error) => {

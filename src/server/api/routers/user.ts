@@ -2,8 +2,20 @@ import { z } from "zod";
 
 import { createTRPCRouter, protectedProcedure } from "src/server/api/trpc";
 import { PromptOptionsSchema } from "prisma/generated/zod";
+import { systemPrompt } from "src/utils/openai";
 
 export const userRouter = createTRPCRouter({
+  getPromptOptions: protectedProcedure.query(async ({ ctx }) => {
+    const res = await ctx.prisma.user.findUnique({
+      where: {
+        id: ctx.session.user.id,
+      },
+      select: {
+        promptOptions: true,
+      },
+    });
+    return res?.promptOptions;
+  }),
   updatePromptOptions: protectedProcedure
     .input(z.object({ promptOptions: PromptOptionsSchema.array() }))
     .mutation(async ({ ctx, input }) => {
@@ -18,4 +30,36 @@ export const userRouter = createTRPCRouter({
       });
       return res;
     }),
+
+  getPromptString: protectedProcedure.query(async ({ ctx }) => {
+    const res = await ctx.prisma.user.findUnique({
+      where: {
+        id: ctx.session.user.id,
+      },
+      select: {
+        promptOptions: true,
+      },
+    });
+
+    const promptOptions = res?.promptOptions;
+
+    if (!promptOptions) return [];
+
+    function customSort(a: string, b: string): number {
+      const sortOrder = ["DYSLEXIA", "DISTRACTIBILITY", "BRIEF"];
+      const indexA = sortOrder.indexOf(a);
+      const indexB = sortOrder.indexOf(b);
+      return indexA - indexB;
+    }
+    let promptString = promptOptions
+      .sort(customSort)
+      .map((option) => systemPrompt[option])
+      .join(" ");
+
+    if (promptOptions.length > 2) {
+      promptString += " Here is my question/statement:";
+    }
+
+    return promptString;
+  }),
 });

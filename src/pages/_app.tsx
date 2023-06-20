@@ -82,12 +82,10 @@ const MyApp: AppType<{ session: Session | null }> = ({
             colorScheme: colorScheme,
           }}
         >
-          {/* <SocketProvider> */}
           <Header />
           <AuthGuard>
             <Component {...pageProps} />
           </AuthGuard>
-          {/* </SocketProvider> */}
         </MantineProvider>
       </ColorSchemeProvider>
     </SessionProvider>

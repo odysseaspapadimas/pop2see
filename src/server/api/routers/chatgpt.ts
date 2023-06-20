@@ -1,117 +1,113 @@
 import { z } from "zod";
-
 import { createTRPCRouter, protectedProcedure } from "src/server/api/trpc";
-import { ChatGPTMessageRole, openai, systemPrompt } from "src/utils/openai";
-import {
-  ChatCompletionRequestMessage,
-  CreateChatCompletionRequest,
-} from "openai";
-import { PrismaRoleSchema } from "src/utils/openai";
 
 export const chatgptRouter = createTRPCRouter({
-  sendMessage: protectedProcedure
-    .input(z.object({ message: z.string(), chatId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const { chat } = await ctx.prisma.message.create({
-        data: {
-          content: input.message,
-          role: "USER",
-          chatId: input.chatId,
-        },
-        include: {
-          chat: {
-            include: {
-              messages: true,
-            },
-          },
-        },
-      });
+  // sendMessage: protectedProcedure
+  //   .input(z.object({ message: z.string(), chatId: z.string() }))
+  //   .mutation(async ({ ctx, input }) => {
+  //     const { chat } = await ctx.prisma.message.create({
+  //       data: {
+  //         content: input.message,
+  //         role: "USER",
+  //         chatId: input.chatId,
+  //       },
+  //       include: {
+  //         chat: {
+  //           include: {
+  //             messages: true,
+  //           },
+  //         },
+  //       },
+  //     });
 
-      const messages: ChatCompletionRequestMessage[] = chat.messages.map(
-        (message) => ({
-          role: ChatGPTMessageRole[message.role],
-          content: message.content,
-        })
-      );
+  //     const messages: ChatCompletionRequestMessage[] = chat.messages.map(
+  //       (message) => ({
+  //         role: ChatGPTMessageRole[message.role],
+  //         content: message.content,
+  //       })
+  //     );
 
-      if (ctx.session.user.promptOptions) {
-        function customSort(a: string, b: string): number {
-          const sortOrder = ["DYSLEXIA", "DISTRACTIBILITY", "BRIEF"];
-          const indexA = sortOrder.indexOf(a);
-          const indexB = sortOrder.indexOf(b);
-          return indexA - indexB;
-        }
-        let promptOptions = ctx.session.user.promptOptions
-          .sort(customSort)
-          .map((option) => systemPrompt[option])
-          .join(" ");
+  //     if (ctx.session.user.promptOptions) {
+  //       function customSort(a: string, b: string): number {
+  //         const sortOrder = ["DYSLEXIA", "DISTRACTIBILITY", "BRIEF"];
+  //         const indexA = sortOrder.indexOf(a);
+  //         const indexB = sortOrder.indexOf(b);
+  //         return indexA - indexB;
+  //       }
+  //       let promptOptions = ctx.session.user.promptOptions
+  //         .sort(customSort)
+  //         .map((option) => systemPrompt[option])
+  //         .join(" ");
 
-        if (promptOptions.length > 2) {
-          promptOptions += " Here is my question/statement:";
-        }
+  //       if (promptOptions.length > 2) {
+  //         promptOptions += " Here is my question/statement:";
+  //       }
 
-        messages.unshift({ role: "system", content: promptOptions });
-      }
+  //       messages.unshift({ role: "system", content: promptOptions });
+  //     }
 
-      const payload: CreateChatCompletionRequest = {
-        model: "gpt-4",
-        messages,
-      };
+  //     const payload: CreateChatCompletionRequest = {
+  //       model: "gpt-4",
+  //       messages,
+  //     };
 
-      const result = await openai.createChatCompletion(payload);
+  //     const result = await openai.createChatCompletion(payload);
 
-      console.log(result.status + " " + result.statusText, 'status')
+  //     if (result.status === 200) {
+  //       throw new TRPCError({
+  //         code: "INTERNAL_SERVER_ERROR",
+  //         message: "OpenAI API is down. Please try again later.",
+  //       });
+  //     }
 
-      console.log(result, 'result')
+  //     const systemMessage = result.data.choices[0];
 
-      const systemMessage = result.data.choices[0];
+  //     if (!systemMessage || !systemMessage.message) {
+  //       throw new Error("No system message returned from OpenAI");
+  //     }
 
-      if (!systemMessage || !systemMessage.message) {
-        throw new Error("No system message returned from OpenAI");
-      }
+  //     const res = await ctx.prisma.message.create({
+  //       data: {
+  //         content: systemMessage.message.content,
+  //         role: PrismaRoleSchema(systemMessage.message.role),
+  //         chat: {
+  //           connect: {
+  //             id: chat.id,
+  //           },
+  //         },
+  //       },
+  //     });
 
-      const res = await ctx.prisma.message.create({
-        data: {
-          content: systemMessage.message.content,
-          role: PrismaRoleSchema(systemMessage.message.role),
-          chat: {
-            connect: {
-              id: chat.id,
-            },
-          },
-        },
-      });
+  //     if (!chat.name) {
+  //       const result = await openai.createChatCompletion({
+  //         model: "gpt-4",
+  //         messages: [
+  //           {
+  //             role: "system",
+  //             content: `Given the first two messages: ${messages[0]?.content} ${messages[1]?.content}, name this conversation with a maximum of 6 words.`,
+  //           },
+  //         ],
+  //       });
 
-      if (!chat.name) {
-        const result = await openai.createChatCompletion({
-          model: "gpt-4",
-          messages: [
-            {
-              role: "system",
-              content: `Given the first two messages: ${messages[0]?.content} ${messages[1]?.content}, name this conversation with a maximum of 6 words.`,
-            },
-          ],
-        });
+  //       const systemMessage = result.data.choices[0];
 
-        const systemMessage = result.data.choices[0];
+  //       if (!systemMessage || !systemMessage.message) {
+  //         throw new Error("No system message returned from OpenAI");
+  //       }
+  //       console.log(systemMessage, "systemmesssage name");
 
-        if (!systemMessage || !systemMessage.message) {
-          throw new Error("No system message returned from OpenAI");
-        }
-        console.log(systemMessage, "systemmesssage name");
+  //       await ctx.prisma.chat.update({
+  //         where: {
+  //           id: chat.id,
+  //         },
+  //         data: {
+  //           name: systemMessage.message.content,
+  //         },
+  //       });
+  //     }
 
-        await ctx.prisma.chat.update({
-          where: {
-            id: chat.id,
-          },
-          data: {
-            name: systemMessage.message.content,
-          },
-        });
-      }
-
-      return res;
-    }),
+  //     return res;
+  //   }),
 
   getChats: protectedProcedure.query(async ({ ctx }) => {
     const result = await ctx.prisma.chat.findMany({
@@ -143,10 +139,13 @@ export const chatgptRouter = createTRPCRouter({
 
   createChat: protectedProcedure
     .input(z.object({ message: z.string() }))
-    .mutation(async ({ ctx }) => {
+    .mutation(async ({ ctx, input }) => {
       const chat = await ctx.prisma.chat.create({
         data: {
           userId: ctx.session.user.id,
+          messages: {
+            create: [{ content: input.message, role: "USER" }],
+          },
         },
       });
 
