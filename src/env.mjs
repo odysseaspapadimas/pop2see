@@ -26,6 +26,8 @@ export const env = createEnv({
     OPENAI_API_KEY: z.string(),
     PLAY_HT_SECRET: z.string(),
     PLAY_HT_X_USER_ID: z.string(),
+    AWS_ACCESS_KEY_ID: z.string(),
+    AWS_SECRET_ACCESS_KEY: z.string(),
   },
 
   /**
@@ -51,5 +53,7 @@ export const env = createEnv({
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     PLAY_HT_SECRET: process.env.PLAY_HT_SECRET,
     PLAY_HT_X_USER_ID: process.env.PLAY_HT_X_USER_ID,
+    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
   },
 });
