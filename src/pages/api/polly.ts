@@ -1,6 +1,14 @@
-import { SynthesizeSpeechCommand } from "@aws-sdk/client-polly";
+import { PollyClient, SynthesizeSpeechCommand } from "@aws-sdk/client-polly";
 import { NextApiRequest, NextApiResponse } from "next";
-import { polly } from "src/utils/polly";
+import { env } from "src/env.mjs";
+
+const polly = new PollyClient({
+    region: "eu-central-1",
+    credentials: {
+      accessKeyId: env.AWS_ACCESS_KEY_ID,
+      secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+    },
+  });
 
 const pollyTts = async (text: string) => {
   const command = new SynthesizeSpeechCommand({

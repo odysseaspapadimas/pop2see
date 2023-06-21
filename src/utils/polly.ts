@@ -1,14 +1,3 @@
-import { PollyClient } from "@aws-sdk/client-polly";
-import { env } from "src/env.mjs";
-
-export const polly = new PollyClient({
-  region: "eu-central-1",
-  credentials: {
-    accessKeyId: env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
-
 export const pollyTts = async ({ text }: { text: string }) => {
   const res = await fetch("/api/polly", {
     method: "POST",
