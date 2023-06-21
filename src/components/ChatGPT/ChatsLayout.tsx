@@ -72,6 +72,9 @@ const ChatsLayout = ({ children }: Props) => {
           overlay: {
             top: "70px",
           },
+          body: {
+            paddingBottom: "5.5rem"
+          }
         }}
       >
         <SidebardContent
