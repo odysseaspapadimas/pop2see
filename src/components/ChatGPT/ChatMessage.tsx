@@ -1,24 +1,28 @@
 import { ActionIcon } from "@mantine/core";
 import { Prism } from "@mantine/prism";
 import { IconVolume } from "@tabler/icons-react";
+import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
 import Image from "next/image";
 import { useRef } from "react";
-import { api } from "src/utils/api";
+import { pollyTts } from "src/utils/polly";
 
 type Props = {
   message: Message;
   imageSrc: string;
+  isLoadingResponse: boolean;
 };
 
-const ChatMessage = ({ message, imageSrc }: Props) => {
+const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const getAudio = api.tts.getAudio.useMutation({
-    onSuccess: ({ audioUrl }) => {
-      if (!audioRef.current) return;
-      audioRef.current.src = audioUrl;
-      audioRef.current.play();
+  const getAudio = useMutation({
+    mutationFn: pollyTts,
+    onSuccess: (audioUrl) => {
+      if (audioRef.current) {
+        audioRef.current.src = audioUrl;
+        audioRef.current.play();
+      }
     },
   });
 
@@ -45,7 +49,9 @@ const ChatMessage = ({ message, imageSrc }: Props) => {
               <div className="absolute right-3 top-3">
                 <ActionIcon
                   loading={getAudio.isLoading}
-                  onClick={() => getAudio.mutate({ content: message.content })}
+                  disabled={isLoadingResponse}
+                  onClick={() => getAudio.mutate({ text: message.content })}
+                  title="Text to Speech"
                 >
                   <IconVolume />
                 </ActionIcon>

@@ -5,6 +5,7 @@ import ChatsLayout from "src/components/ChatGPT/ChatsLayout";
 import { useRouter } from "next/router";
 import ChatInput from "src/components/ChatGPT/ChatInput";
 import { useChat } from "ai/react";
+import Head from "next/head";
 
 const ChatGPT = () => {
   const utils = api.useContext();
@@ -14,47 +15,51 @@ const ChatGPT = () => {
   const { input, setInput, handleInputChange } = useChat({
     body: {
       promptString: promptString.data,
-    }
+    },
   });
 
   const formRef = useRef<HTMLFormElement>(null);
 
   const createChat = api.chatgpt.createChat.useMutation({
-    onSuccess: async({ id }) => {
+    onSuccess: async ({ id }) => {
       utils.chatgpt.getChat.invalidate();
       //sendMessage.mutate({ message: inputRef.current.value, chatId: id });
       router.push(`/chat/${id}`);
     },
   });
 
-
   const handleFormSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if(!input) return;
+    if (!input) return;
 
-    createChat.mutate({ message: input });  
+    createChat.mutate({ message: input });
     setInput("");
   };
   return (
-    <ChatsLayout>
-      <div className="relative flex h-screen-header-chat-title flex-1 flex-col items-center md:h-screen-header">
-        <Text size="lg" className="mt-10 sm:mt-20">
-          Select a chat or enter a new message
-        </Text>
+    <>
+      <Head>
+        <title>Chat</title>
+      </Head>
+      <ChatsLayout>
+        <div className="relative flex h-screen-header-chat-title flex-1 flex-col items-center md:h-screen-header">
+          <Text size="lg" className="mt-10 sm:mt-20">
+            Select a chat or enter a new message
+          </Text>
 
-        <div className="absolute bottom-0 left-0 right-0 mx-auto py-4">
-          <form ref={formRef} onSubmit={handleFormSubmit}>
-            <ChatInput
-              isLoading={createChat.isLoading}
-              input={input}
-              setInput={setInput}
-              handleInputChange={handleInputChange}
-              formRef={formRef}
-            />
-          </form>
+          <div className="absolute bottom-0 left-0 right-0 mx-auto py-4">
+            <form ref={formRef} onSubmit={handleFormSubmit}>
+              <ChatInput
+                isLoading={createChat.isLoading}
+                input={input}
+                setInput={setInput}
+                handleInputChange={handleInputChange}
+                formRef={formRef}
+              />
+            </form>
+          </div>
         </div>
-      </div>
-    </ChatsLayout>
+      </ChatsLayout>
+    </>
   );
 };
 export default ChatGPT;

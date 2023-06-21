@@ -1,10 +1,16 @@
-import Tensorflow from "src/components/Tensorflow"
+import Head from "next/head";
+import Tensorflow from "src/components/Tensorflow";
 
 const DetectionPage = () => {
   return (
-    <div>
+    <>
+      <Head>
+        <title>Object Detection</title>
+      </Head>
+      <div>
         <Tensorflow />
-    </div>
-  )
-}
-export default DetectionPage
+      </div>
+    </>
+  );
+};
+export default DetectionPage;

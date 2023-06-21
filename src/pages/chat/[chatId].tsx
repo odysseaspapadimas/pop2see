@@ -91,7 +91,7 @@ const ChatPage = () => {
   return (
     <>
       <Head>
-        <title>{chat.data?.name ?? "Chat"}</title>
+        <title>{`${chat.data?.name} - Chat` ?? "Chat"}</title>
       </Head>
       <ChatsLayout>
         <div className="relative flex h-screen-header-chat-title w-full flex-1 flex-col items-center md:h-screen-header">
@@ -113,8 +113,9 @@ const ChatPage = () => {
                   imageSrc={
                     message.role === "user"
                       ? session?.user.image ?? "/avatar.png"
-                      : "/twblogo.png"
+                      : "/logo.png"
                   }
+                  isLoadingResponse={isLoading && messages.at(-1)?.id === message.id && message.role === "assistant"}
                 />
               ))}
             </ScrollArea>
