@@ -71,7 +71,6 @@ const RecordAudio = ({
           console.log(text, "text");
         })
         .catch((e: Error) => {
-          alert("We could not retrieve your message");
           console.log(e);
         });
     }

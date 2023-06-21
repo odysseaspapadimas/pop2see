@@ -1,8 +1,9 @@
-import { ActionIcon } from "@mantine/core";
+import { ActionIcon, useMantineTheme } from "@mantine/core";
 import { Prism } from "@mantine/prism";
 import { IconVolume } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
+import { cva } from "class-variance-authority";
 import Image from "next/image";
 import { useRef } from "react";
 import { pollyTts } from "src/utils/polly";
@@ -15,6 +16,7 @@ type Props = {
 
 const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const theme = useMantineTheme();
 
   const getAudio = useMutation({
     mutationFn: pollyTts,
@@ -30,7 +32,13 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
     <div
       key={message.id}
       className={`${
-        message.role === "user" ? "bg-blue-600" : "bg-gray-700"
+        message.role === "user" && theme.colorScheme === "dark"
+          ? "bg-blue-600"
+          : message.role === "user"
+          ? " bg-sky-200"
+          : theme.colorScheme === "dark"
+          ? "bg-gray-700"
+          : "bg-gray-200"
       } relative px-6 py-6 sm:px-12`}
     >
       <div className="flex items-center space-x-4 ">
