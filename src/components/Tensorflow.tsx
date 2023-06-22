@@ -3,10 +3,24 @@ import { useRef, useState, useEffect } from "react";
 import "@tensorflow/tfjs";
 import "@tensorflow/tfjs-backend-webgl";
 import * as cocossd from "@tensorflow-models/coco-ssd";
+import { useMutation } from "@tanstack/react-query";
+import { pollyTts } from "src/utils/polly";
 
 const Tensorflow = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const getAudio = useMutation({
+    mutationFn: pollyTts,
+    onSuccess: (audioUrl) => {
+      if (audioRef.current) {
+        audioRef.current.src = audioUrl;
+        console.log("play audio");
+        audioRef.current.play();
+      }
+    },
+  });
 
   const [loadingModel, setLoadingModel] = useState(true);
 
@@ -64,14 +78,18 @@ const Tensorflow = () => {
               });
           }, 32);
         });
-      });
+      }).catch(() => {
+        alert("Camera is unavailable")
+      })
   }, [videoRef, canvasRef]);
 
   useEffect(() => {
     // loop through predictions and check if there are any repeated predictions more than 5 times
     // if there are, then print the specific repeated prediction and delete the predictions array
 
-    const checkRepeatedPredictions = (predictions: cocossd.DetectedObject[]) => {
+    const checkRepeatedPredictions = (
+      predictions: cocossd.DetectedObject[]
+    ) => {
       const counts: { [key: string]: number } = {};
 
       for (const prediction of predictions) {
@@ -94,15 +112,18 @@ const Tensorflow = () => {
       const repeatedPrediction = checkRepeatedPredictions(predictions);
 
       if (repeatedPrediction) {
-        console.log(repeatedPrediction);
-        const utterance = new SpeechSynthesisUtterance(
-          repeatedPrediction + " found"
-        );
-        speechSynthesis.speak(utterance);
+        console.log(repeatedPrediction, "prediction");
+        // const utterance = new SpeechSynthesisUtterance(
+        //   repeatedPrediction + " found"
+        // );
+        // speechSynthesis.speak(utterance);
+        if (audioRef.current?.paused) {
+          getAudio.mutate({ text: repeatedPrediction + " found" });
+        }
         setPredictions([]); // You may need to change this to a prop function passed down from parent component if predictions state is managed in parent component
       }
     }
-  }, [predictions]);
+  }, [predictions, getAudio]);
 
   return (
     <div className="mx-auto w-screen sm:w-3/4 md:w-2/6">
@@ -111,6 +132,7 @@ const Tensorflow = () => {
         <p className="p-4 text-center">Please wait while we&apos;re loading</p>
       )}
       <canvas ref={canvasRef} className="max-w-full" />
+      <audio ref={audioRef} />
     </div>
   );
 };
