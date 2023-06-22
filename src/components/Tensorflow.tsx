@@ -5,8 +5,12 @@ import "@tensorflow/tfjs-backend-webgl";
 import * as cocossd from "@tensorflow-models/coco-ssd";
 import { useMutation } from "@tanstack/react-query";
 import { pollyTts } from "src/utils/polly";
+import { useRouter } from "next/router";
 
 const Tensorflow = () => {
+  const router = useRouter();
+  const [stream, setStream] = useState<MediaStream | null>(null);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -34,6 +38,7 @@ const Tensorflow = () => {
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: "environment" } })
       .then((stream) => {
+        setStream(stream);
         video.srcObject = stream;
         video.play();
 
@@ -78,9 +83,10 @@ const Tensorflow = () => {
               });
           }, 32);
         });
-      }).catch(() => {
-        alert("Camera is unavailable")
       })
+      .catch(() => {
+        // alert("Camera is unavailable")
+      });
   }, [videoRef, canvasRef]);
 
   useEffect(() => {
@@ -124,6 +130,17 @@ const Tensorflow = () => {
       }
     }
   }, [predictions, getAudio]);
+
+  useEffect(() => {
+    router.events.on("routeChangeStart", () => {
+      console.log("route change");
+      if (stream) {
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
+      }
+    });
+  }, [router, stream]);
 
   return (
     <div className="mx-auto w-screen sm:w-3/4 md:w-2/6">
