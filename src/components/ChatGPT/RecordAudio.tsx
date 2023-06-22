@@ -80,7 +80,7 @@ const RecordAudio = ({
     <IconMicrophone
       className={`cursor-pointer ${recording ? "animate-pulse" : ""}`}
       onClick={handleClick}
-      color={recording ? theme.colors.blue[6] : "white"}
+      color={recording ? theme.colors.blue[6] : theme.primaryColor[6]}
     />
   );
 };

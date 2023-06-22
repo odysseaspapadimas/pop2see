@@ -3,7 +3,6 @@ import { Prism } from "@mantine/prism";
 import { IconVolume } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
-import { cva } from "class-variance-authority";
 import Image from "next/image";
 import { useRef } from "react";
 import { pollyTts } from "src/utils/polly";
