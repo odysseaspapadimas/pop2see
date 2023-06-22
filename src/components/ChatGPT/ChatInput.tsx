@@ -37,10 +37,7 @@ const ChatInput = ({
         }
       }}
       rightSection={
-        <TextAreaRightSection
-          setInput={setInput}
-          formRef={formRef}
-        />
+        <TextAreaRightSection setInput={setInput} formRef={formRef} />
       }
       rightSectionWidth={125}
     />
@@ -53,10 +50,7 @@ type RightSectionProps = {
   formRef: React.RefObject<HTMLFormElement>;
 };
 
-const TextAreaRightSection = ({
-  setInput,
-  formRef,
-}: RightSectionProps) => {
+const TextAreaRightSection = ({ setInput, formRef }: RightSectionProps) => {
   const utils = api.useContext();
 
   const getPromptOptions = api.user.getPromptOptions.useQuery();
@@ -80,14 +74,18 @@ const TextAreaRightSection = ({
     <div className="mx-4 flex items-center space-x-4">
       <RecordAudio setInput={setInput} />
 
-      <IconSend
-        className="cursor-pointer"
+      <button
+        aria-label="send message"
         onClick={() => formRef.current?.requestSubmit()}
-      />
+      >
+        <IconSend className="cursor-pointer" />
+      </button>
 
       <Menu position="top-end" offset={24} withinPortal withArrow>
         <Menu.Target>
-          <IconDotsVertical className="cursor-pointer" />
+          <button aria-label="chat options menu">
+            <IconDotsVertical className="cursor-pointer" />
+          </button>
         </Menu.Target>
 
         <Menu.Dropdown px={8} pb={16}>
@@ -98,7 +96,7 @@ const TextAreaRightSection = ({
             onChange={handleChange}
             className="flex flex-col space-y-6"
           >
-            <Checkbox value="BRIEF" label="Brief answers" />
+            <Checkbox value="BRIEF" label="Brief answers"  />
             <Checkbox value="DYSLEXIA" label="Dyslexia-Friendly Answers" />
             <Checkbox
               value="DISTRACTIBILITY"

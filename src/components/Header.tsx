@@ -12,18 +12,26 @@ import {
   type TabsValue,
   ActionIcon,
   useMantineColorScheme,
+  Button,
+  SegmentedControl,
+  Center,
+  Box,
+  Switch,
+  useMantineTheme,
 } from "@mantine/core";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { type Session } from "next-auth";
 import Link from "next/link";
 import SigninWithGoogle from "./ui/SigninWithGoogle";
-import { IconSun, IconMoonStars } from "@tabler/icons-react";
+import { IconSun, IconMoonStars, IconMoon } from "@tabler/icons-react";
 
 const Header = () => {
   const [opened, setOpened] = useState(false);
   const [navOpened, setNavOpened] = useState(false);
   const [activeTab, setActiveTab] = useState<TabsValue>("sign-in"); //Tab for sign-in/up modal
+
+  const { toggleColorScheme } = useMantineColorScheme();
 
   const { data: session } = useSession();
 
@@ -56,61 +64,64 @@ const Header = () => {
             </MediaQuery>
 
             <Group>
-              <ColorSwitch />
-
               <Menu
                 position="bottom-end"
                 withArrow
                 classNames={{ item: "text-base" }}
               >
                 <Menu.Target>
-                  <div className="cursor-pointer">
-                    <div className="rounded-sm border border-transparent hover:border-primary">
-                      <Avatar
-                        src={session?.user?.image}
-                        className="rounded-sm"
-                      />
-                    </div>
-                  </div>
+                  <button>
+                    <Avatar
+                      src={session?.user?.image}
+                      alt="User Image"
+                      className="rounded-sm"
+                    />
+                  </button>
                 </Menu.Target>
                 <Menu.Dropdown className="-translate-x-[8px]">
-                  {session ? (
-                    <>
-                      <Menu.Item component={Link} href={`/`}>
-                        <p className="text-lg font-semibold ">
-                          {session.user.name}
-                        </p>
-                      </Menu.Item>
-                      <Divider my="xs" className="" />
+                  <>
+                    {session ? (
+                      <>
+                        <Menu.Item component={Link} href={`/`}>
+                          <p className="text-lg font-semibold ">
+                            {session.user.name}
+                          </p>
+                        </Menu.Item>
+                        <Divider my="xs" aria-hidden="true" className="" />
 
-                      {/* <Menu.Item disabled={true}>Settings</Menu.Item>
+                        {/* <Menu.Item disabled={true}>Settings</Menu.Item>
 
                       <Divider my="xs" labelPosition="center" /> */}
-                      <Menu.Item onClick={() => void signOut()}>
-                        Sign-out
-                      </Menu.Item>
-                    </>
-                  ) : (
-                    <>
-                      <Menu.Item
-                        onClick={() => {
-                          setOpened(true);
-                          setActiveTab("sign-in");
-                        }}
-                      >
-                        Sign-in
-                      </Menu.Item>
-                      <Divider />
-                      <Menu.Item
-                        onClick={() => {
-                          setOpened(true);
-                          setActiveTab("sign-up");
-                        }}
-                      >
-                        Sign-up
-                      </Menu.Item>
-                    </>
-                  )}
+                        <Menu.Item onClick={() => void signOut()}>
+                          Sign-out
+                        </Menu.Item>
+                      </>
+                    ) : (
+                      <>
+                        <Menu.Item
+                          onClick={() => {
+                            setOpened(true);
+                            setActiveTab("sign-in");
+                          }}
+                        >
+                          Sign-in
+                        </Menu.Item>
+                        <Divider aria-hidden="true" />
+                        <Menu.Item
+                          onClick={() => {
+                            setOpened(true);
+                            setActiveTab("sign-up");
+                          }}
+                        >
+                          Sign-up
+                        </Menu.Item>
+                      </>
+                    )}
+                    <Divider aria-hidden="true" />
+                    <Menu.Item aria-hidden="true">
+                      <ColorSwitch />
+                    </Menu.Item>
+                  </>
                 </Menu.Dropdown>
               </Menu>
             </Group>
@@ -184,29 +195,34 @@ const Notifications = ({ num }: { num: number }) => (
 
 const ColorSwitch = () => {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const theme = useMantineTheme();
 
   return (
     <Group position="center">
-      <ActionIcon
-        onClick={() => toggleColorScheme()}
-        size="lg"
-        sx={(theme) => ({
-          backgroundColor:
-            theme.colorScheme === "dark"
-              ? theme.colors.dark[6]
-              : theme.colors.gray[0],
-          color:
-            theme.colorScheme === "dark"
-              ? theme.colors.yellow[4]
-              : theme.colors.blue[6],
-        })}
-      >
-        {colorScheme === "dark" ? (
-          <IconSun size="1.2rem" />
-        ) : (
-          <IconMoonStars size="1.2rem" />
-        )}
-      </ActionIcon>
+      <SegmentedControl
+        value={colorScheme}
+        onChange={(value: "light" | "dark") => toggleColorScheme(value)}
+        data={[
+          {
+            value: "light",
+            label: (
+              <Center>
+                <IconSun size="1rem" stroke={1.5} />
+                <Box ml={10}>Light</Box>
+              </Center>
+            ),
+          },
+          {
+            value: "dark",
+            label: (
+              <Center>
+                <IconMoon size="1rem" stroke={1.5} />
+                <Box ml={10}>Dark</Box>
+              </Center>
+            ),
+          },
+        ]}
+      />
     </Group>
   );
 };

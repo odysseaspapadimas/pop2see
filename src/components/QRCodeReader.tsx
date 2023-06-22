@@ -73,7 +73,7 @@ const QRCodeReader = () => {
             <ActionIcon
               loading={getAudio.isLoading}
               onClick={() => getAudio.mutate({ text: isUrl(data) ? new URL(data).hostname : data })}
-              title="text to speech"
+              aria-label="text to speech"
             >
               <IconVolume />
             </ActionIcon>

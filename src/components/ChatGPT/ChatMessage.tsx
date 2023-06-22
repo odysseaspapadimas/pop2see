@@ -58,7 +58,7 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
                   loading={getAudio.isLoading}
                   disabled={isLoadingResponse}
                   onClick={() => getAudio.mutate({ text: message.content })}
-                  title="Text to Speech"
+                  aria-label="text to speech"
                 >
                   <IconVolume />
                 </ActionIcon>

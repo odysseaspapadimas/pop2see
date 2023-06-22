@@ -14,6 +14,7 @@ const RecordAudio = ({
   setInput: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const theme = useMantineTheme();
+  
   const getTranscript = async (audioData: Blob) => {
     console.log("rec complete");
 
@@ -77,11 +78,12 @@ const RecordAudio = ({
   };
 
   return (
-    <IconMicrophone
-      className={`cursor-pointer ${recording ? "animate-pulse" : ""}`}
-      onClick={handleClick}
-      color={recording ? theme.colors.blue[6] : theme.primaryColor[6]}
-    />
+    <button aria-label="speech to text" onClick={handleClick}>
+      <IconMicrophone
+        className={`cursor-pointer ${recording ? "animate-pulse" : ""}`}
+        color={recording ? theme.colors.blue[6] : theme.primaryColor[6]}
+      />
+    </button>
   );
 };
 export default RecordAudio;

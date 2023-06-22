@@ -92,6 +92,7 @@ const ChatsLayout = ({ children }: Props) => {
               opened={navOpened}
               onClick={() => setNavOpened((o) => !o)}
               size="sm"
+              aria-label="toggle chats menu"
             />
           </div>
           {chatId &&
