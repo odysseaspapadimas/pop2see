@@ -57,24 +57,22 @@ const QRCodeReader = () => {
 
         <div className="mt-4 flex flex-wrap items-center justify-center">
           {isUrl(data) ? (
-            <a
-              href={data}
-              target="_blank"
-              rel="noreferrer"
-              className="whitespace-pre-line break-all p-2 text-center text-3xl font-semibold underline"
-            >
-              {data}
-            </a>
+            <span className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
+              Link: {" "}
+              <a href={data} target="_blank" rel="noreferrer" className="underline">
+                {new URL(data).hostname}
+              </a>
+            </span>
           ) : (
-            <p className="whitespace-pre-line break-all p-2 text-center text-3xl font-semibold">
-              {data}
+            <p className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
+              Text: {data}
             </p>
           )}
 
           <div className="">
             <ActionIcon
               loading={getAudio.isLoading}
-              onClick={() => getAudio.mutate({ text: data })}
+              onClick={() => getAudio.mutate({ text: isUrl(data) ? new URL(data).hostname : data })}
               title="text to speech"
             >
               <IconVolume />
