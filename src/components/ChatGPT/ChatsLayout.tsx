@@ -59,7 +59,8 @@ const ChatsLayout = ({ children }: Props) => {
         opened={navOpened}
         onClose={() => setNavOpened(false)}
         onClick={() => setNavOpened(false)}
-        withCloseButton={false}
+        closeButtonProps={{ 'aria-label': 'Close menu' }}
+        withCloseButton={true}
         withinPortal={false}
         closeOnClickOutside
         classNames={{
@@ -92,11 +93,11 @@ const ChatsLayout = ({ children }: Props) => {
               opened={navOpened}
               onClick={() => setNavOpened((o) => !o)}
               size="sm"
-              aria-label="toggle chats menu"
+              aria-label="open chats menu"
             />
           </div>
           {chatId &&
-          <Text title="Chat title" fz="lg" className="flex-2 text-center truncate mx-1">
+          <Text fz="lg" className="flex-2 text-center truncate mx-1">
             {chats.data?.find((chat) => chat.id === chatId)?.name ?? "Chat"}
           </Text>
 }

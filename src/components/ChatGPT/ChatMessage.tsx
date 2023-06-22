@@ -43,7 +43,7 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
       <div className="flex items-center space-x-4 ">
         <Image
           src={imageSrc}
-          alt="Role Image"
+          alt={`${message.role === "user" ? "user" : "ai"} image`}
           width={30}
           height={30}
           className="self-start rounded-md"
