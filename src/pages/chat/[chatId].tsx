@@ -91,7 +91,7 @@ const ChatPage = () => {
   return (
     <>
       <Head>
-        <title>{`${chat.data?.name} - Chat` ?? "Chat"}</title>
+        <title>{chat.data ? `${chat.data.name} - Chat` : "Chat"}</title>
       </Head>
       <ChatsLayout>
         <div className="relative flex h-screen-header-chat-title w-full flex-1 flex-col items-center md:h-screen-header">
