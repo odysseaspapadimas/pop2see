@@ -11,9 +11,9 @@ const Home: NextPage = () => {
         <title>Pop2See</title>
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <main className="flex flex-col w-full justify-center items-center space-y-4 sm:space-y-0 sm:space-x-8 sm:flex-row p-4">
-        <Card shadow="sm" radius="md" withBorder w={250} >
-          <div className="flex items-center justify-center pb-3 pt-2">
+      <main id="main-content" aria-label="Navigation links" className="flex flex-col w-full justify-center items-center space-y-4 sm:space-y-0 sm:space-x-8 sm:flex-row p-4">
+        <Card aria-label="Chat"  shadow="sm" radius="md" withBorder w={250} >
+          <div aria-hidden="true" className="flex items-center justify-center pb-3 pt-2">
             <IconMessageCircle size={32} />
           </div>
 
@@ -22,8 +22,8 @@ const Home: NextPage = () => {
           </Button>
         </Card>
 
-        <Card shadow="sm" radius="md" withBorder w={250} >
-          <div className="flex items-center justify-center pb-3 pt-2">
+        <Card aria-label="QR Scanner" shadow="sm" radius="md" withBorder w={250} >
+          <div aria-hidden="true" className="flex items-center justify-center pb-3 pt-2">
             <IconScan size={32} />
           </div>
 
@@ -31,8 +31,8 @@ const Home: NextPage = () => {
             Go to QR Scanner
           </Button>
         </Card>
-        <Card shadow="sm" radius="md" withBorder w={250} >
-          <div className="flex items-center justify-center pb-3 pt-2">
+        <Card aria-label="Object Detection" shadow="sm" radius="md" withBorder w={250} >
+          <div aria-hidden="true" className="flex items-center justify-center pb-3 pt-2">
             <IconScanEye size={32} />
           </div>
 

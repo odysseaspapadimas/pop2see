@@ -7,7 +7,7 @@ const DetectionPage = () => {
       <Head>
         <title>Object Detection</title>
       </Head>
-      <div>
+      <div id="main-content">
         <Tensorflow />
       </div>
     </>

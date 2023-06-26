@@ -47,8 +47,8 @@ const QRCodeReader = () => {
       <Head>
         <title>QR Scanner</title>
       </Head>
-      <div>
-        <div className="mx-auto sm:w-3/4 md:w-2/6">
+      <div id="main-content">
+        <div aria-hidden='true' className="mx-auto sm:w-3/4 md:w-2/6">
           <QrScanner
             onDecode={animate ? undefined : handleDecode}
             onError={(error) => console.log(error?.message)}

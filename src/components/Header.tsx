@@ -24,14 +24,12 @@ import { useSession, signOut } from "next-auth/react";
 import { type Session } from "next-auth";
 import Link from "next/link";
 import SigninWithGoogle from "./ui/SigninWithGoogle";
-import { IconSun, IconMoonStars, IconMoon } from "@tabler/icons-react";
+import { IconSun,  IconMoon } from "@tabler/icons-react";
 
 const Header = () => {
   const [opened, setOpened] = useState(false);
   const [navOpened, setNavOpened] = useState(false);
   const [activeTab, setActiveTab] = useState<TabsValue>("sign-in"); //Tab for sign-in/up modal
-
-  const { toggleColorScheme } = useMantineColorScheme();
 
   const { data: session } = useSession();
 
@@ -51,6 +49,9 @@ const Header = () => {
                 size="sm"
               />
             </MediaQuery> */}
+            <a href="#main-content" className="sr-only">
+              Skip to main content
+            </a>
             <Link href="/" className="text-2xl font-bold sm:mx-0">
               {/*pt-3 -mr-4 */}
               Pop2See
@@ -118,7 +119,7 @@ const Header = () => {
                       </>
                     )}
                     <Divider aria-hidden="true" />
-                    <Menu.Item aria-hidden="true">
+                    <Menu.Item role="none">
                       <ColorSwitch />
                     </Menu.Item>
                   </>

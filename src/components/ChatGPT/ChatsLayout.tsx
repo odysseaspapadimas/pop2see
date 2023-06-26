@@ -43,7 +43,7 @@ const ChatsLayout = ({ children }: Props) => {
   const [navOpened, setNavOpened] = useState(false);
 
   return (
-    <div className="flex">
+    <div id="main-content" className="flex">
       <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
         <aside className="sticky left-0 flex h-screen-header w-[238px] flex-col border border-gray-500 py-3">
           <SidebardContent
@@ -59,7 +59,7 @@ const ChatsLayout = ({ children }: Props) => {
         opened={navOpened}
         onClose={() => setNavOpened(false)}
         onClick={() => setNavOpened(false)}
-        closeButtonProps={{ 'aria-label': 'Close menu' }}
+        closeButtonProps={{ "aria-label": "Close menu" }}
         withCloseButton={true}
         withinPortal={false}
         closeOnClickOutside
@@ -74,8 +74,8 @@ const ChatsLayout = ({ children }: Props) => {
             top: "70px",
           },
           body: {
-            paddingBottom: "5.5rem"
-          }
+            paddingBottom: "5.5rem",
+          },
         }}
       >
         <SidebardContent
@@ -96,11 +96,11 @@ const ChatsLayout = ({ children }: Props) => {
               aria-label="open chats menu"
             />
           </div>
-          {chatId &&
-          <Text fz="lg" className="flex-2 text-center truncate mx-1">
-            {chats.data?.find((chat) => chat.id === chatId)?.name ?? "Chat"}
-          </Text>
-}
+          {chatId && (
+            <Text fz="lg" className="flex-2 mx-1 truncate text-center">
+              {chats.data?.find((chat) => chat.id === chatId)?.name ?? "Chat"}
+            </Text>
+          )}
           <div className="flex-1 text-right"></div>
         </div>
         {children}

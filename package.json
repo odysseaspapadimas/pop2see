@@ -46,7 +46,7 @@
     "next-auth": "^4.21.0",
     "next-themes": "^0.2.1",
     "openai": "^3.2.1",
-    "openai-edge": "^1.0.0",
+    "openai-edge": "^1.1.0",
     "react": "18.2.0",
     "react-audio-voice-recorder": "^1.2.1",
     "react-dom": "18.2.0",
