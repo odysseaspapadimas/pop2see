@@ -3,6 +3,7 @@
  * for Docker builds.
  */
 await import("./src/env.mjs");
+import i18config from "./next-i18next.config.mjs";
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -14,12 +15,9 @@ const config = {
    *
    * @see https://github.com/vercel/next.js/issues/41980
    */
-  i18n: {
-    locales: ["en"],
-    defaultLocale: "en",
-  },
+  i18n: i18config.i18n,
   images: {
     domains: ["lh3.googleusercontent.com"],
-  }
+  },
 };
 export default config;

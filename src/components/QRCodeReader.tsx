@@ -5,6 +5,7 @@ import { IconVolume } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { pollyTts } from "src/utils/polly";
 import Head from "next/head";
+import { useTranslation } from "next-i18next";
 
 function isUrl(string: string) {
   let url;
@@ -19,8 +20,11 @@ function isUrl(string: string) {
 }
 
 const QRCodeReader = () => {
-  const [data, setData] = useState("Scan something!");
   const [animate, setAnimate] = useState(false);
+
+  const { t } = useTranslation("common");
+
+  const [data, setData] = useState(t("qr.placeholder"));
 
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -48,7 +52,7 @@ const QRCodeReader = () => {
         <title>QR Scanner</title>
       </Head>
       <div id="main-content">
-        <div aria-hidden='true' className="mx-auto sm:w-3/4 md:w-2/6">
+        <div aria-hidden="true" className="mx-auto sm:w-3/4 md:w-2/6">
           <QrScanner
             onDecode={animate ? undefined : handleDecode}
             onError={(error) => console.log(error?.message)}
@@ -58,21 +62,30 @@ const QRCodeReader = () => {
         <div className="mt-4 flex flex-wrap items-center justify-center">
           {isUrl(data) ? (
             <span className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
-              Link: {" "}
-              <a href={data} target="_blank" rel="noreferrer" className="underline">
+              {t("qr.link")}:{" "}
+              <a
+                href={data}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
                 {new URL(data).hostname}
               </a>
             </span>
           ) : (
             <p className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
-              Text: {data}
+              {t("qr.text")}: {data}
             </p>
           )}
 
           <div className="">
             <ActionIcon
               loading={getAudio.isLoading}
-              onClick={() => getAudio.mutate({ text: isUrl(data) ? new URL(data).hostname : data })}
+              onClick={() =>
+                getAudio.mutate({
+                  text: isUrl(data) ? new URL(data).hostname : data,
+                })
+              }
               aria-label="text to speech"
             >
               <IconVolume />

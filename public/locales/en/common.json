@@ -1,0 +1,32 @@
+{
+  "header": {
+    "skip_to_content": "Skip to main content",
+    "select_label": "Select Language"
+  },
+
+  "navlinks": {
+    "chat": "Chat",
+    "qr": "QR Scanner",
+    "detection": "Object Detection"
+  },
+  
+  "chat": {
+    "new": "New Chat",
+    "heading": "Select a chat or enter a new message",
+    "input": {
+      "placholder": "Send a message",
+      "options" : {
+        "prompts_label": "Prompt Options",
+        "brief": "Brief answers",
+        "dyslexia": "Dyslexia-friendly answers",
+        "distractability": "Distractability-friendly answers"
+      }
+    }
+  },
+
+  "qr": {
+    "text": "Text",
+    "link" : "Link",
+    "placeholder": "Scan something!"
+  }
+}

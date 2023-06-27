@@ -18,20 +18,32 @@ import {
   Box,
   Switch,
   useMantineTheme,
+  NativeSelect,
 } from "@mantine/core";
-import { useState } from "react";
+import { ChangeEvent, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { type Session } from "next-auth";
 import Link from "next/link";
 import SigninWithGoogle from "./ui/SigninWithGoogle";
-import { IconSun,  IconMoon } from "@tabler/icons-react";
+import { IconSun, IconMoon } from "@tabler/icons-react";
+import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 
 const Header = () => {
   const [opened, setOpened] = useState(false);
   const [navOpened, setNavOpened] = useState(false);
   const [activeTab, setActiveTab] = useState<TabsValue>("sign-in"); //Tab for sign-in/up modal
 
+  const { t } = useTranslation("common");
+
+  const router = useRouter();
+
   const { data: session } = useSession();
+
+  const handleLocaleChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const locale = e.target.value;
+    router.push(router.asPath, router.asPath, { locale });
+  };
 
   return (
     <>
@@ -50,7 +62,7 @@ const Header = () => {
               />
             </MediaQuery> */}
             <a href="#main-content" className="sr-only">
-              Skip to main content
+              {t("header.skip_to_content")}
             </a>
             <Link href="/" className="text-2xl font-bold sm:mx-0">
               {/*pt-3 -mr-4 */}
@@ -125,7 +137,37 @@ const Header = () => {
                   </>
                 </Menu.Dropdown>
               </Menu>
+
+              <NativeSelect
+                onChange={handleLocaleChange}
+                defaultValue={router.locale}
+                aria-label={t("header.select_label")}
+                data={[
+                  {
+                    value: "en",
+                    label: "EN",
+                  },
+                  {
+                    value: "el",
+                    label: "EL",
+                  },
+                ]}
+              />
             </Group>
+
+            <select
+              onChange={handleLocaleChange}
+              defaultValue={router.locale}
+              className="hidden bg-transparent"
+              aria-label={t("header.select_label")}
+            >
+              <option aria-label="english" className="bg-primary" value="en">
+                EN
+              </option>
+              <option aria-label="greek" className="bg-primary" value="el">
+                EL
+              </option>
+            </select> 
           </Group>
         </Container>
       </MantineHeader>

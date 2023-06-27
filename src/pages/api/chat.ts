@@ -4,6 +4,7 @@ import { openai, PrismaRoleSchema } from "src/utils/openai";
 
 import { PrismaClient } from "@prisma/client/edge";
 import { CreateChatCompletionResponse } from "openai-edge";
+import { currentLocale } from "src/lib/utils";
 
 const prisma = new PrismaClient();
 
@@ -27,6 +28,8 @@ export default async function handler(req: NextRequest) {
   if (promptString) {
     messages.unshift({ role: "system", content: promptString, id: "0" });
   }
+
+  //console.log(currentLocale(req), "current locale");
 
   const response = await openai.createChatCompletion({
     model: "gpt-4",
