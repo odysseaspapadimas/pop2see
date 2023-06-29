@@ -11,7 +11,6 @@ import { PromptOptionsType } from "prisma/generated/zod";
 import { env } from "src/env.mjs";
 import { prisma } from "src/server/db";
 
-
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
  * object and keep type safety.
@@ -34,8 +33,6 @@ declare module "next-auth" {
 
 export type SessionUpdate = (data?: any) => Promise<Session | null>;
 
-
-
 /**
  * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
  *
@@ -44,6 +41,19 @@ export type SessionUpdate = (data?: any) => Promise<Session | null>;
 export const authOptions: NextAuthOptions = {
   callbacks: {
     session: async ({ session, user }) => {
+      // if (process.env.NODE_ENV === "development") {
+      //   return (session = {
+      //     user: {
+      //       id: "cliu2mf7f0000wcn0j4mg7ia2",
+      //       name: "Odysseas Papadimas",
+      //       email: "odysseas.patra@gmail.com",
+      //       image:
+      //         "https://lh3.googleusercontent.com/a/AAcHTtfmBXQ_74XM1EgnibVNfOwCUVS10pvmZTaOwYKC=s96-c",
+      //       promptOptions: ["BRIEF"],
+      //     },
+      //     expires: "2023-07-27T08:28:48.685Z",
+      //   });
+      // }
       return {
         ...session,
         user: {

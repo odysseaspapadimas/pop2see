@@ -4,8 +4,9 @@ import { Center, Loader } from "@mantine/core";
 
 export default function AuthGuard({ children }: { children: JSX.Element }) {
   const router = useRouter();
+
   const { data: session, status } = useSession({
-    required: true,
+    required: process.env.NODE_ENV === "production",
     onUnauthenticated() {
       // The user is not authenticated, handle it here.
       router.push("/api/auth/signin"); //add ?signin

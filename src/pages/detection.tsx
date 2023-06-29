@@ -1,5 +1,9 @@
 import Head from "next/head";
-import Tensorflow from "src/components/Tensorflow";
+import Yolo from "src/components/ObjectDetection/Yolo";
+// import Tensorflow from "src/components/Tensorflow";
+import Vertex from "src/components/Vertex";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import nextI18nConfig from "../../next-i18next.config.mjs";
 
 const DetectionPage = () => {
   return (
@@ -8,9 +12,20 @@ const DetectionPage = () => {
         <title>Object Detection</title>
       </Head>
       <div id="main-content">
-        <Tensorflow />
+        {/* <Tensorflow /> */}
+        {/* <Vertex /> */}
+        <Yolo />
       </div>
     </>
   );
 };
 export default DetectionPage;
+
+export const getServerSideProps = async ({ locale }: { locale: string }) => ({
+  props: {
+    ...(await serverSideTranslations(locale, ["common"], nextI18nConfig, [
+      "en",
+      "el",
+    ])),
+  },
+});

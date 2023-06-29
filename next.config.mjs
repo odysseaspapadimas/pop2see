@@ -4,11 +4,41 @@
  */
 await import("./src/env.mjs");
 import i18config from "./next-i18next.config.mjs";
+//import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
+import CopyPlugin from "copy-webpack-plugin";
+import bundleAnalyzer from "@next/bundle-analyzer";
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+});
 
 /** @type {import("next").NextConfig} */
 const config = {
   reactStrictMode: true,
+  webpack: (config, {}) => {
+    config.resolve.extensions.push(".ts", ".tsx");
+    config.resolve.fallback = { fs: false };
 
+    config.plugins.push(
+      new CopyPlugin({
+        patterns: [
+          {
+            from: "./node_modules/onnxruntime-web/dist/ort-wasm.wasm",
+            to: "static/chunks/pages",
+          },
+          {
+            from: "./node_modules/onnxruntime-web/dist/ort-wasm-simd.wasm",
+            to: "static/chunks/pages",
+          },
+          {
+            from: "./src/models",
+            to: "static/chunks/pages",
+          },
+        ],
+      })
+    );
+
+    return config;
+  },
   /**
    * If you have `experimental: { appDir: true }` set, then you must comment the below `i18n` config
    * out.
@@ -20,4 +50,4 @@ const config = {
     domains: ["lh3.googleusercontent.com"],
   },
 };
-export default config;
+export default withBundleAnalyzer(config);
