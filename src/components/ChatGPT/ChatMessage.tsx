@@ -50,7 +50,7 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
         />
         <div>
           {message.role === "user" ? (
-            <p>{message.content}</p>
+            <p className="whitespace-pre-line">{message.content}</p>
           ) : (
             <>
               <div className="absolute right-3 top-3">
