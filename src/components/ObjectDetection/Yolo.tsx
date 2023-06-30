@@ -30,16 +30,25 @@ const Yolo = () => {
   const [session, setSession] = useState<InferenceSession | undefined>(
     undefined
   );
+  const [isLoading, setIsLoading] = useState(true);
 
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     const getSession = async () => {
-      const session = await runModelUtils.createModelCpu(
-        `./_next/static/chunks/pages/${modelName}`
-      );
-      setSession(session);
+      try {
+        const session = await runModelUtils.createModelCpu(
+          `./_next/static/chunks/pages/${modelName}`
+        );
+        setSession(session);
+        setIsLoading(false);
+      } catch (error) {
+        console.log('Error occured, retrying in 2 seconds', error)
+        setTimeout(() => {
+          getSession();
+        }, 2000)
+      }
     };
     getSession();
   }, [modelName]);
@@ -235,17 +244,11 @@ const Yolo = () => {
         }
 
         // if we detected this class 3 times
-        console.log(predictionCounts.current[prediction.class], 'pred count')
-        if (
-          predictionCounts.current[prediction.class] === 12
-        ) {
+        console.log(predictionCounts.current[prediction.class], "pred count");
+        if (predictionCounts.current[prediction.class] === 12) {
           //getAudio.mutate({ text: prediction.class });
 
-          const utterance = new SpeechSynthesisUtterance(
-            prediction.class
-          );
-          const voice = speechSynthesis.getVoices()[2]!;
-          utterance.voice = voice;
+          const utterance = new SpeechSynthesisUtterance(prediction.class);
           speechSynthesis.speak(utterance);
           console.log("play audio");
 
@@ -265,6 +268,7 @@ const Yolo = () => {
         preprocess={preprocess}
         postprocess={postprocess}
         resizeCanvasCtx={resizeCanvasCtx}
+        isLoading={isLoading}
         session={session}
         changeModelResolution={changeModelResolution}
         modelName={modelName}

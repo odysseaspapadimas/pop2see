@@ -6,7 +6,7 @@ import {
 } from "react";
 import { runModelUtils } from "src/utils";
 import { InferenceSession, Tensor } from "onnxruntime-web";
-import { Button } from "@mantine/core";
+import { Button, LoadingOverlay } from "@mantine/core";
 
 type Props = {
   preprocess: (ctx: CanvasRenderingContext2D) => Tensor;
@@ -21,6 +21,7 @@ type Props = {
     targetHeight: number,
     inPlace?: boolean
   ) => CanvasRenderingContext2D;
+  isLoading: boolean;
   session: InferenceSession | undefined;
   changeModelResolution: () => void;
   modelName: string;
@@ -29,6 +30,7 @@ type Props = {
 const WebcamComponent = ({
   preprocess,
   postprocess,
+  isLoading,
   session,
   changeModelResolution,
   modelName,
@@ -158,10 +160,12 @@ const WebcamComponent = ({
 
   return (
     <div className="align-center flex w-full flex-col justify-evenly">
+      {isLoading && <p className="text-center my-4">Loading model...</p>}
       <div
         id="webcam-container"
-        className="webcam-container flex items-center justify-center"
+        className="webcam-container flex items-center justify-center relative"
       >
+        <LoadingOverlay visible={isLoading} />
         <Webcam
           mirrored={facingMode === "user"}
           audio={false}
