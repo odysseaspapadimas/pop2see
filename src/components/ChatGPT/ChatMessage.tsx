@@ -27,6 +27,24 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
     },
   });
 
+  const getRenderedMessage = (m: Message) => {
+    if (m.content === "" && m.function_call !== undefined) {
+      const functionCallString =
+        typeof m.function_call === "string"
+          ? m.function_call
+          : JSON.stringify(m.function_call);
+      return (
+        <>
+          {functionCallString.split("\\n").map((line, index) => (
+            <p key={index}>{line}</p>
+          ))}
+        </>
+      );
+    } else {
+      return m.content;
+    }
+  };
+
   return (
     <div
       key={message.id}
@@ -52,35 +70,37 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
           {message.role === "user" ? (
             <p className="whitespace-pre-line">{message.content}</p>
           ) : (
-            <>
-              <div className="absolute right-3 top-3">
-                <ActionIcon
-                  loading={getAudio.isLoading}
-                  disabled={isLoadingResponse}
-                  onClick={() => getAudio.mutate({ text: message.content })}
-                  aria-label="text to speech"
-                >
-                  <IconVolume />
-                </ActionIcon>
-                <audio ref={audioRef}></audio>
-              </div>
-              {message.content.split("```").map((text, index) =>
-                index % 2 === 0 ? (
-                  <p className="whitespace-pre-line" key={index}>
-                    {text}
-                  </p>
-                ) : (
-                  <Prism
-                    key={index}
-                    // @ts-ignore
-                    language={text.split("\n")[0]}
-                    className=""
+            message.role === "assistant" && (
+              <>
+                <div className="absolute right-3 top-3">
+                  <ActionIcon
+                    loading={getAudio.isLoading}
+                    disabled={isLoadingResponse}
+                    onClick={() => getAudio.mutate({ text: message.content })}
+                    aria-label="text to speech"
                   >
-                    {text.split("\n").slice(1).join("\n")}
-                  </Prism>
-                )
-              )}
-            </>
+                    <IconVolume />
+                  </ActionIcon>
+                  <audio ref={audioRef}></audio>
+                </div>
+                {message.content.split("```").map((text, index) =>
+                  index % 2 === 0 ? (
+                    <p className="whitespace-pre-line" key={index}>
+                      {text}
+                    </p>
+                  ) : (
+                    <Prism
+                      key={index}
+                      // @ts-ignore
+                      language={text.split("\n")[0]}
+                      className=""
+                    >
+                      {text.split("\n").slice(1).join("\n")}
+                    </Prism>
+                  )
+                )}
+              </>
+            )
           )}
         </div>
       </div>

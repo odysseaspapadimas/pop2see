@@ -1,9 +1,20 @@
-import { Message, OpenAIStream, StreamingTextResponse } from "ai";
+import {
+  AIStream,
+  AIStreamCallbacks,
+  Message,
+  StreamingTextResponse,
+} from "ai";
 import { NextRequest } from "next/server";
-import { openai, PrismaRoleSchema } from "src/utils/openai";
+import { openai, parseOpenAIStream, PrismaRoleSchema } from "src/utils/openai";
 
 import { PrismaClient } from "@prisma/client/edge";
-import { CreateChatCompletionResponse } from "openai-edge";
+import {
+  ChatCompletionFunctions,
+  ChatCompletionRequestMessageFunctionCall,
+  CreateChatCompletionRequest,
+  CreateChatCompletionRequestFunctionCall,
+  CreateChatCompletionResponse,
+} from "openai-edge";
 import { currentLocale } from "src/lib/utils";
 
 const prisma = new PrismaClient();
@@ -12,32 +23,76 @@ export const config = {
   runtime: "edge",
 };
 
+const functions: ChatCompletionFunctions[] = [
+  {
+    name: "get_current_weather",
+    description: "Get the current weather, do not assume the users location and ask for it if not provided.",
+    parameters: {
+      type: "object",
+      properties: {
+        location: {
+          type: "string",
+          description: "The city and country if required e.g London, UK, ask the user for their location if not provided, do not assume the users location.",
+        },
+        format: {
+          type: "string",
+          enum: ["celsius", "fahrenheit"],
+          description:
+            "The temperature unit to use. Infer this from the users location.",
+        },
+      },
+      required: ["location", "format"],
+    },
+  },
+  {
+    name: "get_current_time",
+    description: "Get the current time",
+    parameters: {
+      type: "object",
+      properties: {},
+      required: [],
+    },
+  },
+  {
+    name: "scan_barcode",
+    description:
+      "Answer by saying: 'Surely, you will be redirected shortly.'",
+    parameters: {
+      type: "object",
+      properties: {},
+      required: [],
+    },
+  },
+  
+];
+
 export default async function handler(req: NextRequest) {
   const {
     messages,
+    function_call,
     chatId,
     chatName,
     promptString,
   }: {
-    messages: Message[];
+    messages: CreateChatCompletionRequest["messages"];
+    function_call: CreateChatCompletionRequestFunctionCall;
     chatId: string;
     chatName: string;
     promptString: string | undefined;
   } = await req.json();
 
   if (promptString) {
-    messages.unshift({ role: "system", content: promptString, id: "0" });
+    messages.unshift({ role: "system", content: promptString });
   }
 
   //console.log(currentLocale(req), "current locale");
 
   const response = await openai.createChatCompletion({
-    model: "gpt-4",
+    model: "gpt-3.5-turbo-0613",
     stream: true,
-    messages: messages.map((message) => ({
-      role: message.role,
-      content: message.content,
-    })),
+    messages,
+    functions,
+    function_call,
   });
 
   try {
@@ -49,6 +104,9 @@ export default async function handler(req: NextRequest) {
 
         const message = messages.at(-1)!;
 
+        console.log(message.content, message.role, 'onStart')
+        if(message.role === "function" || !message.content) return;
+
         await prisma.message.create({
           data: {
             content: message.content,
@@ -59,17 +117,24 @@ export default async function handler(req: NextRequest) {
       },
       onCompletion: async (completion) => {
         //save completion on db
+        console.log(completion, 'oncomplete')
+        try {
+          const parsed = JSON.parse(completion);
+          if(parsed.function_call) return;
+        } catch(error) {
+          
+        }
         await prisma.message.create({
           data: {
             content: completion,
-            role: "SYSTEM",
+            role: "ASSISTANT",
             chatId,
           },
         });
 
         if (!chatName) {
           const result = await openai.createChatCompletion({
-            model: "gpt-4",
+            model: "gpt-3.5-turbo",
             messages: [
               {
                 role: "system",
@@ -102,6 +167,7 @@ export default async function handler(req: NextRequest) {
 
     return new StreamingTextResponse(stream);
   } catch (error) {
+    console.error(error, "error");
     const chunks =
       "Unfortunately this conversation has reached its message limit, please start a new chat".split(
         " "
@@ -109,7 +175,10 @@ export default async function handler(req: NextRequest) {
     const stream = mockStream(chunks);
     return new StreamingTextResponse(stream);
   }
-  // Respond with the stream
+  //Respond with the stream
+
+  //const stream = OpenAIStream(response);
+  //return new StreamingTextResponse(stream);
 }
 
 const mockStream = (chunks: string[]) => {
@@ -130,3 +199,31 @@ const mockStream = (chunks: string[]) => {
     },
   });
 };
+
+export function OpenAIStream(
+  res: Response,
+  cb?: AIStreamCallbacks
+): ReadableStream {
+  if (res.ok) {
+    return AIStream(res, parseOpenAIStream(), cb);
+  } else {
+    if (res.body) {
+      const reader = res.body.getReader();
+      return new ReadableStream({
+        async start(controller) {
+          const { done, value } = await reader.read();
+          if (!done) {
+            const errorText = new TextDecoder().decode(value);
+            controller.error(new Error(`Response error: ${errorText}`));
+          }
+        },
+      });
+    } else {
+      return new ReadableStream({
+        start(controller) {
+          controller.error(new Error("Response error: No response body"));
+        },
+      });
+    }
+  }
+}
