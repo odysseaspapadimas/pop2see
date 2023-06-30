@@ -73,7 +73,9 @@ const WebcamComponent = ({
 
   const runModel = async (ctx: CanvasRenderingContext2D) => {
     const data = preprocess(ctx);
-    if (!session) return;
+    if (!session) {
+      throw new Error("Session not found");
+    }
     const [outputTensor, inferenceTime] = await runModelUtils.runModel(
       session,
       data
