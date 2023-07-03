@@ -59,7 +59,11 @@ const functions: ChatCompletionFunctions[] = [
   },
   {
     name: "get_drug_info",
-    description: "Get drug information based on id or name",
+    description: `Get drug information based on id or name, respond in the language of the user, format your response like this
+      Drug with ID <id here> is named: <drug name here>
+      - Dosage: <dosage information>
+      - Doses: <doses information> 
+    `,
     parameters: {
       type: "object",
       properties: {
