@@ -11,12 +11,13 @@ generator zod {
 }
 
 datasource db {
-    provider = "cockroachdb"
+    provider  = "cockroachdb"
     // NOTE: When using mysql or sqlserver, uncomment the @db.Text annotations in model Account below
     // Further reading:
     // https://next-auth.js.org/adapters/prisma#create-the-prisma-schema
     // https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#string
-    url      = env("DATABASE_URL")
+    url       = env("DATABASE_URL")
+    directUrl = env("DIRECT_URL")
 }
 
 // Necessary for Next auth
@@ -55,7 +56,7 @@ model User {
     accounts      Account[]
     sessions      Session[]
 
-    chats        Chat[]
+    chats         Chat[]
     promptOptions PromptOptions[]
 }
 
@@ -80,6 +81,16 @@ model Message {
 
     chat   Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
     chatId String
+}
+
+model Drug {
+    id        String   @id @default(cuid())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    name   String
+    dosage String
+    doses  String
 }
 
 enum Role {
