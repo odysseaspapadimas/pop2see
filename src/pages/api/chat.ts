@@ -1,21 +1,15 @@
-import {
-  AIStream,
-  AIStreamCallbacks,
-  Message,
-  StreamingTextResponse,
-} from "ai";
+import { AIStream, AIStreamCallbacks, StreamingTextResponse } from "ai";
 import { NextRequest } from "next/server";
 import { openai, parseOpenAIStream, PrismaRoleSchema } from "src/utils/openai";
 
 import { PrismaClient } from "@prisma/client/edge";
 import {
   ChatCompletionFunctions,
-  ChatCompletionRequestMessageFunctionCall,
   CreateChatCompletionRequest,
   CreateChatCompletionRequestFunctionCall,
   CreateChatCompletionResponse,
 } from "openai-edge";
-import { currentLocale } from "src/lib/utils";
+// import { currentLocale } from "src/lib/utils";
 
 const prisma = new PrismaClient();
 
@@ -26,13 +20,15 @@ export const config = {
 const functions: ChatCompletionFunctions[] = [
   {
     name: "get_current_weather",
-    description: "Get the current weather, do not assume the users location and ask for it if not provided.",
+    description:
+      "Get the current weather, do not assume the users location and ask for it if not provided. Attach an emoji according to the weather e.g ☀️ for sunny, 🌧 for rainy etc.",
     parameters: {
       type: "object",
       properties: {
         location: {
           type: "string",
-          description: "The city and country if required e.g London, UK, ask the user for their location if not provided, do not assume the users location.",
+          description:
+            "The city and country if required e.g London, UK, ask the user for their location if not provided, do not assume the users location.",
         },
         format: {
           type: "string",
@@ -45,6 +41,14 @@ const functions: ChatCompletionFunctions[] = [
     },
   },
   {
+    name: "scan_barcode",
+    description: "Open QR scanner. Answer by saying only 'Sure, opening QR Scanner shortly'.",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
     name: "get_current_time",
     description: "Get the current time",
     parameters: {
@@ -54,16 +58,23 @@ const functions: ChatCompletionFunctions[] = [
     },
   },
   {
-    name: "scan_barcode",
-    description:
-      "Answer by saying: 'Surely, you will be redirected shortly.'",
+    name: "get_drug_info",
+    description: "Get drug information based on id or name",
     parameters: {
       type: "object",
-      properties: {},
-      required: [],
+      properties: {
+        id: {
+          type: "string",
+          description: "The id of the drug",
+        },
+        name: {
+          type: "string",
+          description: "The name of the drug",
+        },
+      },
+      required_or: ["id", "name"],
     },
   },
-  
 ];
 
 export default async function handler(req: NextRequest) {
@@ -104,8 +115,8 @@ export default async function handler(req: NextRequest) {
 
         const message = messages.at(-1)!;
 
-        console.log(message.content, message.role, 'onStart')
-        if(message.role === "function" || !message.content) return;
+        console.log(message.content, message.role, "onStart");
+        if (message.role === "function" || !message.content) return;
 
         await prisma.message.create({
           data: {
@@ -117,13 +128,11 @@ export default async function handler(req: NextRequest) {
       },
       onCompletion: async (completion) => {
         //save completion on db
-        console.log(completion, 'oncomplete')
+        console.log(completion, "oncomplete");
         try {
           const parsed = JSON.parse(completion);
-          if(parsed.function_call) return;
-        } catch(error) {
-          
-        }
+          if (parsed.function_call) return;
+        } catch (error) {}
         await prisma.message.create({
           data: {
             content: completion,

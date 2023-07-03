@@ -6,12 +6,14 @@ import { useEffect, useRef } from "react";
 import ChatInput from "src/components/ChatGPT/ChatInput";
 import ChatsLayout from "src/components/ChatGPT/ChatsLayout";
 import { api } from "src/utils/api";
-import { useChat } from "ai/react";
 import { MessageRole } from "src/utils/openai";
 import ChatMessage from "src/components/ChatGPT/ChatMessage";
 import { ChatRequest, FunctionCallHandler, nanoid } from "ai";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import nextI18nConfig from "../../../next-i18next.config.mjs";
+import { useChat } from "ai/react";
+import { useDisclosure } from "@mantine/hooks";
+import QRScanner from "src/components/ChatGPT/QRScanner";
 
 const ChatPage = () => {
   const { data: session } = useSession();
@@ -32,6 +34,11 @@ const ChatPage = () => {
   const promptString = api.user.getPromptString.useQuery();
 
   const weatherQuery = api.chatgpt.getWeather.useMutation();
+
+  const drugQuery = api.drug.getInfo.useMutation();
+
+  const [qrModalOpened, { open: openQrModal, close: closeQrModal }] =
+    useDisclosure(false);
 
   const functionCallHandler: FunctionCallHandler = async (
     chatMessages,
@@ -59,9 +66,11 @@ const ChatPage = () => {
           };
           return functionResponse;
         } else {
-          const data = await weatherQuery.mutateAsync({ location: args.location });
+          const data = await weatherQuery.mutateAsync({
+            location: args.location,
+          });
 
-          console.log(data,' weatherata')
+          console.log(data, " weatherata");
           const temp = data.main.temp;
           const weather = data.weather[0].main;
 
@@ -75,7 +84,7 @@ const ChatPage = () => {
                 content: JSON.stringify({
                   temp,
                   weather,
-                  info: "Add an emoji matching the weather"
+                  info: "Attach an emoji to the end of the message according to the weather e.g ☀️ for sunny, 🌧 for rainy etc.",
                 }),
               },
             ],
@@ -83,7 +92,6 @@ const ChatPage = () => {
           return functionResponse;
         }
       }
-      
     } else if (functionCall.name === "get_current_time") {
       const time = new Date().toLocaleTimeString();
       const functionResponse: ChatRequest = {
@@ -102,7 +110,6 @@ const ChatPage = () => {
 
       return functionResponse;
     } else if (functionCall.name === "scan_barcode") {
-      console.log("scan barcode");
       const functionResponse: ChatRequest = {
         messages: [
           ...chatMessages,
@@ -113,38 +120,86 @@ const ChatPage = () => {
             content: "",
           },
         ],
-        functions: [
-          {
-            name: "redirect_to_qr_scanner",
-            description: "Redirect to QR scanner",
-            parameters: {
-              type: "object",
-              properties: {},
-              required: [],
-            },
-          },
-        ],
-        function_call: functionCallHandler,
-        // You can also (optionally) return a list of functions here that the model can call next
-        // functions
       };
+
+      setTimeout(() => {
+        console.log("open qr scanner");
+        openQrModal();
+      }, 2000);
+
       return functionResponse;
-    } else if (functionCall.name === "redirect_to_qr_scanner") {
-      router.push("/qr");
-    } else if (functionCall.name === "eval_code_in_browser") {
+    } else if (functionCall.name === "get_drug_info") {
       if (functionCall.arguments) {
         // Parsing here does not always work since it seems that some characters in generated code aren't escaped properly.
-        const parsedFunctionCallArguments: { code: string } = JSON.parse(
+        const args: { name?: string; id?: string } = JSON.parse(
           functionCall.arguments
         );
+
+        if (!args.name && !args.id) {
+          const functionResponse = {
+            messages: [
+              ...chatMessages,
+              {
+                id: nanoid(),
+                name: "get_drug_info",
+                role: "function" as const,
+                content: JSON.stringify({
+                  error: "You must provide either the drug name or barcode id",
+                }),
+              },
+            ],
+          };
+          return functionResponse;
+        }
+
+        if (args.name) {
+          const data = await drugQuery.mutateAsync({ name: args.name });
+
+          console.log(data, "data");
+
+          const functionResponse = {
+            messages: [
+              ...chatMessages,
+              {
+                id: nanoid(),
+                name: "get_drug_info",
+                role: "function" as const,
+                content: JSON.stringify({
+                  data,
+                  info: "Treat the message as a string and concatenate 'Data provided by Galinos' at the end.",
+                }),
+              },
+            ],
+          };
+          return functionResponse;
+        } else if (args.id) {
+          console.log(args, args.id, "arguements");
+          const data = await drugQuery.mutateAsync({ id: args.id });
+
+          const functionResponse = {
+            messages: [
+              ...chatMessages,
+              {
+                id: nanoid(),
+                name: "get_drug_info",
+                role: "function" as const,
+                content: JSON.stringify({
+                  data,
+                }),
+              },
+            ],
+          };
+          return functionResponse;
+        }
+
         const functionResponse = {
           messages: [
             ...chatMessages,
             {
               id: nanoid(),
-              name: "eval_code_in_browser",
+              name: "get_drug_info",
               role: "function" as const,
-              content: JSON.stringify(eval(parsedFunctionCallArguments.code)),
+              content: "",
             },
           ],
         };
@@ -161,6 +216,7 @@ const ChatPage = () => {
     handleSubmit: handleSubmitChat,
     reload,
     isLoading,
+    append,
   } = useChat({
     id: chatId,
     initialMessages: chat.data?.messages.map((message) => ({
@@ -235,7 +291,7 @@ const ChatPage = () => {
               {messages?.map(
                 (message) =>
                   message.role !== "function" &&
-                  !message.function_call && (
+                  !(!message.content && message.function_call) && (
                     <ChatMessage
                       key={message.id}
                       message={message}
@@ -268,6 +324,8 @@ const ChatPage = () => {
           </div>
         </div>
       </ChatsLayout>
+
+      <QRScanner opened={qrModalOpened} close={closeQrModal} append={append} />
     </>
   );
 };

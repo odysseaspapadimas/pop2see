@@ -2,6 +2,7 @@ import { createTRPCRouter } from "src/server/api/trpc";
 import { chatgptRouter } from "./routers/chatgpt";
 import { userRouter } from "./routers/user";
 import { ttsRouter } from "./routers/tts";
+import { drugRouter } from "./routers/drug";
 
 /**
  * This is the primary router for your server.
@@ -12,6 +13,7 @@ export const appRouter = createTRPCRouter({
   chatgpt: chatgptRouter,
   user: userRouter,
   tts: ttsRouter,
+  drug: drugRouter,
 });
 
 // export type definition of API

@@ -4,7 +4,7 @@ import { IconVolume } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { pollyTts } from "src/utils/polly";
 
 type Props = {
@@ -26,6 +26,10 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
       }
     },
   });
+
+  useEffect(() => {
+    // console.log(message, 'msg')
+  }, [message])
 
   const getRenderedMessage = (m: Message) => {
     if (m.content === "" && m.function_call !== undefined) {
@@ -70,7 +74,7 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
           {message.role === "user" ? (
             <p className="whitespace-pre-line">{message.content}</p>
           ) : (
-            message.role === "assistant" && (
+            message.role === "assistant" ? (
               <>
                 <div className="absolute right-3 top-3">
                   <ActionIcon
@@ -100,6 +104,8 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
                   )
                 )}
               </>
+            ) : (
+              getRenderedMessage(message)
             )
           )}
         </div>
