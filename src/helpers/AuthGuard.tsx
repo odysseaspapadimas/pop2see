@@ -9,7 +9,7 @@ export default function AuthGuard({ children }: { children: JSX.Element }) {
     required: process.env.NODE_ENV === "production",
     onUnauthenticated() {
       // The user is not authenticated, handle it here.
-      router.push("/api/auth/signin"); //add ?signin
+      router.push("/signin"); //add ?signin
     },
   });
 

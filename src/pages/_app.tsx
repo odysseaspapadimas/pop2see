@@ -1,5 +1,4 @@
-import { type AppType } from "next/app";
-import { type Session } from "next-auth";
+import { type AppProps } from "next/app";
 import { SessionProvider } from "next-auth/react";
 
 import { api } from "src/utils/api";
@@ -17,16 +16,25 @@ import {
 } from "@mantine/core";
 import { Poppins } from "next/font/google";
 import AuthGuard from "src/helpers/AuthGuard";
+import { NextPage } from "next";
 
 const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800", "900"],
   subsets: ["latin"],
 });
 
-const MyApp: AppType<{ session: Session | null }> = ({
+export type NextPageWithAuth<P = {}, IP = P> = NextPage<P, IP> & {
+  requireAuth?: boolean;
+};
+
+type AppPropsWithAuth = AppProps & {
+  Component: NextPageWithAuth;
+};
+
+const MyApp = ({
   Component,
   pageProps: { session, ...pageProps },
-}) => {
+}: AppPropsWithAuth) => {
   const preferredColorScheme = useColorScheme();
   const [colorScheme, setColorScheme] = useLocalStorage<ColorScheme>({
     key: "mantine-color-scheme",
@@ -85,9 +93,14 @@ const MyApp: AppType<{ session: Session | null }> = ({
           }}
         >
           <Header />
-          <AuthGuard>
-            <Component {...pageProps} />
-          </AuthGuard>
+          {/* If component doesn't have requireAuth property set to false then requireAuth */}
+          {Component.requireAuth !== false ? (
+            <AuthGuard>
+              <Component {...pageProps} />
+            </AuthGuard>
+          ) : (
+            Component.requireAuth === false && <Component {...pageProps} />
+          )}
         </MantineProvider>
       </ColorSchemeProvider>
     </SessionProvider>

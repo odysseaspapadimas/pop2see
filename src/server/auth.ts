@@ -41,25 +41,27 @@ export type SessionUpdate = (data?: any) => Promise<Session | null>;
 export const authOptions: NextAuthOptions = {
   callbacks: {
     session: async ({ session, user }) => {
-      // if (process.env.NODE_ENV === "development") {
-      //   return (session = {
-      //     user: {
-      //       id: "cliu2mf7f0000wcn0j4mg7ia2",
-      //       name: "Odysseas Papadimas",
-      //       email: "odysseas.patra@gmail.com",
-      //       image:
-      //         "https://lh3.googleusercontent.com/a/AAcHTtfmBXQ_74XM1EgnibVNfOwCUVS10pvmZTaOwYKC=s96-c",
-      //       promptOptions: ["BRIEF"],
-      //     },
-      //     expires: "2023-07-27T08:28:48.685Z",
-      //   });
-      // }
       return {
         ...session,
         user: {
           ...user,
         },
       };
+    },
+    signIn: async ({ user: { email } }) => {
+      const emails = process.env.AUTHORIZED_EMAILS!.split(",");
+      const authorized = emails.includes(email!);
+      if (authorized) {
+        return true;
+      } else {
+        return "/signin?unauthorized";
+      }
+    },
+    redirect: async ({ url, baseUrl }) => {
+      if (url.includes("signin")) {
+        return baseUrl;
+      }
+      return url;
     },
   },
   events: {
@@ -92,6 +94,9 @@ export const authOptions: NextAuthOptions = {
      * @see https://next-auth.js.org/providers/github
      */
   ],
+  pages: {
+    signIn: "/signin",
+  },
 };
 
 /**
