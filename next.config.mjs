@@ -4,7 +4,7 @@
  */
 // await import("./src/env.mjs");
 import i18config from "./next-i18next.config.mjs";
-//import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
+import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
 import CopyPlugin from "copy-webpack-plugin";
 import bundleAnalyzer from "@next/bundle-analyzer";
 const withBundleAnalyzer = bundleAnalyzer({
@@ -19,6 +19,7 @@ const config = {
     config.resolve.fallback = { fs: false };
 
     config.plugins.push(
+      new NodePolyfillPlugin({excludeAliases: ['process']}),
       new CopyPlugin({
         patterns: [
           {
