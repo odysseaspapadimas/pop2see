@@ -143,31 +143,31 @@ const WebcamComponent = ({
     cv.height = h;
   };
 
-  // close camera when browser tab is minimized
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        liveDetection.current = false;
-      }
-      // set SSR to true to prevent webcam from loading when tab is not active
-      setSSR(document.hidden);
-    };
-    setSSR(document.hidden);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-  }, []);
+  // // close camera when browser tab is minimized
+  // useEffect(() => {
+  //   const handleVisibilityChange = () => {
+  //     if (document.hidden) {
+  //       liveDetection.current = false;
+  //     }
+  //     // set SSR to true to prevent webcam from loading when tab is not active
+  //     setSSR(document.hidden);
+  //   };
+  //   setSSR(document.hidden);
+  //   document.addEventListener("visibilitychange", handleVisibilityChange);
+  // }, []);
 
-  if (SSR) {
-    return <div>Loading...</div>;
-  }
+  // if (SSR) {
+  //   return <div>Loading...</div>;
+  // }
 
   return (
     <div className="align-center flex w-full flex-col justify-evenly">
-      {isLoading && <p className="text-center my-4">Loading model...</p>}
+      {/* {isLoading && <p className="text-center my-4">Loading model...</p>} */}
       <div
         id="webcam-container"
         className="webcam-container flex items-center justify-center relative"
       >
-        <LoadingOverlay visible={isLoading} />
+        {/* <LoadingOverlay visible={isLoading} /> */}
         <Webcam
           mirrored={facingMode === "user"}
           audio={false}
@@ -225,14 +225,14 @@ const WebcamComponent = ({
             </Button>
           </div>
           <div className="flex items-stretch justify-center gap-1">
-            <Button
+            {/* <Button
               onClick={() => {
                 reset();
                 setFacingMode(facingMode === "user" ? "environment" : "user");
               }}
             >
               Switch Camera
-            </Button>
+            </Button> */}
             {/* <Button
               onClick={() => {
                 reset();

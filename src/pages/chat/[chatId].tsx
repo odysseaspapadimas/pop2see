@@ -256,7 +256,7 @@ const ChatPage = () => {
     } else if (chat.data.messages.length === 2) {
       utils.chatgpt.getChats.invalidate();
     }
-  }, [chat, utils.chatgpt.getChats, messages]);
+  }, [chat.data, utils.chatgpt.getChats, messages]);
 
   //effect to send first message
   useEffect(() => {
