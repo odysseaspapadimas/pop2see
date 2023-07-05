@@ -14,7 +14,7 @@
     "new": "New Chat",
     "heading": "Select a chat or enter a new message",
     "input": {
-      "placholder": "Send a message",
+      "placeholder": "Send a message",
       "options" : {
         "prompts_label": "Prompt Options",
         "brief": "Brief answers",

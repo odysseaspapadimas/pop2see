@@ -4,6 +4,7 @@ import { IconSend } from "@tabler/icons-react";
 import { PromptOptionsSchema } from "prisma/generated/zod";
 import { api } from "src/utils/api";
 import RecordAudio from "./RecordAudio";
+import { useTranslation } from "next-i18next";
 
 type ChatInputProps = {
   isLoading: boolean;
@@ -20,12 +21,13 @@ const ChatInput = ({
   handleInputChange,
   formRef,
 }: ChatInputProps) => {
+  const {t} = useTranslation("common");
   return (
     <Textarea
       disabled={isLoading}
       value={input}
       onChange={handleInputChange}
-      placeholder="Send a message."
+      placeholder={t("chat.input.placeholder")}
       autoComplete="off"
       size="lg"
       autosize
@@ -70,12 +72,14 @@ const TextAreaRightSection = ({ setInput, formRef }: RightSectionProps) => {
     });
   };
 
+  const {t} = useTranslation("common");
+
   return (
     <div className="mx-4 flex items-center space-x-4">
       <RecordAudio setInput={setInput} />
 
       <button
-        aria-label="send message"
+        aria-label={t("chat.input.placeholder")}
         onClick={() => formRef.current?.requestSubmit()}
       >
         <IconSend className="cursor-pointer" />
@@ -89,18 +93,18 @@ const TextAreaRightSection = ({ setInput, formRef }: RightSectionProps) => {
         </Menu.Target>
 
         <Menu.Dropdown px={8} pb={16}>
-          <Menu.Label mb={6}>Prompt Options</Menu.Label>
+          <Menu.Label mb={6}>{t("chat.input.options.prompts_label")}</Menu.Label>
 
           <Checkbox.Group
             value={getPromptOptions.data || []}
             onChange={handleChange}
             className="flex flex-col space-y-6"
           >
-            <Checkbox value="BRIEF" label="Brief answers"  />
-            <Checkbox value="DYSLEXIA" label="Dyslexia-Friendly Answers" />
+            <Checkbox value="BRIEF" label={t("chat.input.options.brief")}  />
+            <Checkbox value="DYSLEXIA" label={t("chat.input.options.dyslexia")} />
             <Checkbox
               value="DISTRACTIBILITY"
-              label="Distractibility-Friendly Answers"
+              label={t("chat.input.options.distractability")}
             />
           </Checkbox.Group>
         </Menu.Dropdown>

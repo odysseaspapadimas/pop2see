@@ -11,6 +11,7 @@ import {
   Text,
 } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { useTranslation } from "next-i18next";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Chat } from "prisma/generated/zod";
@@ -122,50 +123,53 @@ const SidebardContent = ({
   chatLoading,
   chatId,
   handleDelete,
-}: SidebarProps) => (
-  <>
-    <div className="flex flex-col px-4 ">
-      <Button
-        variant="default"
-        component={Link}
-        href="/chat"
-        className="mb-4"
-        rightIcon={<IconPlus />}
-      >
-        New chat
-      </Button>
+}: SidebarProps) => {
+  const { t } = useTranslation("common");
+  return (
+    <>
+      <div className="flex flex-col px-4 ">
+        <Button
+          variant="default"
+          component={Link}
+          href="/chat"
+          className="mb-4"
+          rightIcon={<IconPlus />}
+        >
+          {t("chat.new")}
+        </Button>
 
-      <Divider className="pb-4" size="md" />
-    </div>
+        <Divider className="pb-4" size="md" />
+      </div>
 
-    {chatLoading ? (
-      <Center className="h-full">
-        <Loader variant="dots" color="blue" />
-      </Center>
-    ) : (
-      <ScrollArea className="truncate">
-        <div className=" flex flex-col items-center justify-center space-y-4 truncate px-4">
-          {chats?.map((chat) => (
-            <Button
-              key={chat.id}
-              component={Link}
-              href={`/chat/${chat.id}`}
-              variant={chatId === chat.id ? "filled" : "default"}
-              w={204}
-              mx="auto"
-              classNames={{ label: "block truncate" }}
-              rightIcon={
-                <IconTrash
-                  className="rounded-sm p-1 hover:bg-gray-800"
-                  onClick={() => handleDelete(chat.id)}
-                />
-              }
-            >
-              {chat.name || "New chat"}
-            </Button>
-          ))}
-        </div>
-      </ScrollArea>
-    )}
-  </>
-);
+      {chatLoading ? (
+        <Center className="h-full">
+          <Loader variant="dots" color="blue" />
+        </Center>
+      ) : (
+        <ScrollArea className="truncate">
+          <div className=" flex flex-col items-center justify-center space-y-4 truncate px-4">
+            {chats?.map((chat) => (
+              <Button
+                key={chat.id}
+                component={Link}
+                href={`/chat/${chat.id}`}
+                variant={chatId === chat.id ? "filled" : "default"}
+                w={204}
+                mx="auto"
+                classNames={{ label: "block truncate" }}
+                rightIcon={
+                  <IconTrash
+                    className="rounded-sm p-1 hover:bg-gray-800"
+                    onClick={() => handleDelete(chat.id)}
+                  />
+                }
+              >
+                {chat.name || "New chat"}
+              </Button>
+            ))}
+          </div>
+        </ScrollArea>
+      )}
+    </>
+  );
+};
