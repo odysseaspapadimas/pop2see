@@ -1,12 +1,9 @@
 import Webcam from "react-webcam";
-import {
-  useRef,
-  useState,
-  useEffect,
-} from "react";
+import { useRef, useState } from "react";
 import { runModelUtils } from "src/utils";
 import { InferenceSession, Tensor } from "onnxruntime-web";
-import { Button, LoadingOverlay } from "@mantine/core";
+import { Button } from "@mantine/core";
+import DrugInfo from "./DrugInfo";
 
 type Props = {
   preprocess: (ctx: CanvasRenderingContext2D) => Tensor;
@@ -30,18 +27,15 @@ type Props = {
 const WebcamComponent = ({
   preprocess,
   postprocess,
-  isLoading,
   session,
-  changeModelResolution,
-  modelName,
 }: Props) => {
-  const [inferenceTime, setInferenceTime] = useState<number>(0);
-  const [totalTime, setTotalTime] = useState<number>(0);
+  const [, setInferenceTime] = useState<number>(0);
+  const [, setTotalTime] = useState<number>(0);
   const webcamRef = useRef<Webcam>(null);
   const videoCanvasRef = useRef<HTMLCanvasElement>(null);
   const liveDetection = useRef<boolean>(false);
 
-  const [facingMode, setFacingMode] = useState<string>("environment");
+  const [facingMode,] = useState<string>("environment");
   const originalSize = useRef<number[]>([0, 0]);
 
   const capture = () => {
@@ -103,41 +97,34 @@ const WebcamComponent = ({
     }
   };
 
-  const processImage = async () => {
-    reset();
-    const ctx = capture();
-    if (!ctx) return;
+  // const processImage = async () => {
+  //   reset();
+  //   const ctx = capture();
+  //   if (!ctx) return;
 
-    // create a copy of the canvas
-    const boxCtx = document
-      .createElement("canvas")
-      .getContext("2d") as CanvasRenderingContext2D;
-    boxCtx.canvas.width = ctx.canvas.width;
-    boxCtx.canvas.height = ctx.canvas.height;
-    boxCtx.drawImage(ctx.canvas, 0, 0);
+  //   // create a copy of the canvas
+  //   const boxCtx = document
+  //     .createElement("canvas")
+  //     .getContext("2d") as CanvasRenderingContext2D;
+  //   boxCtx.canvas.width = ctx.canvas.width;
+  //   boxCtx.canvas.height = ctx.canvas.height;
+  //   boxCtx.drawImage(ctx.canvas, 0, 0);
 
-    await runModel(boxCtx);
-    ctx.drawImage(boxCtx.canvas, 0, 0, ctx.canvas.width, ctx.canvas.height);
-  };
+  //   await runModel(boxCtx);
+  //   ctx.drawImage(boxCtx.canvas, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  // };
 
-  const reset = async () => {
-    const context = videoCanvasRef.current!.getContext("2d")!;
-    context.clearRect(0, 0, originalSize.current[0]!, originalSize.current[1]!);
-    liveDetection.current = false;
-  };
-
-  const [SSR, setSSR] = useState(true);
 
   const setWebcamCanvasOverlaySize = () => {
     const element = webcamRef.current!.video!;
     if (!element) {
-      throw new Error("!element")
+      throw new Error("!element");
     }
     const w = element.offsetWidth;
     const h = element.offsetHeight;
     const cv = videoCanvasRef.current;
     if (!cv) {
-      throw new Error("!cv")
+      throw new Error("!cv");
     }
     cv.width = w;
     cv.height = h;
@@ -161,47 +148,49 @@ const WebcamComponent = ({
   // }
 
   return (
-    <div className="align-center flex w-full flex-col justify-evenly">
-      {/* {isLoading && <p className="text-center my-4">Loading model...</p>} */}
-      <div
-        id="webcam-container"
-        className="webcam-container flex items-center justify-center relative"
-      >
-        {/* <LoadingOverlay visible={isLoading} /> */}
-        <Webcam
-          mirrored={facingMode === "user"}
-          audio={false}
-          ref={webcamRef}
-          screenshotFormat="image/jpeg"
-          imageSmoothing={true}
-          videoConstraints={{
-            facingMode: facingMode,
-            // width: width,
-            // height: height,
-          }}
-          onLoadedMetadata={() => {
-            setWebcamCanvasOverlaySize();
-            originalSize.current = [
-              webcamRef.current!.video!.offsetWidth,
-              webcamRef.current!.video!.offsetHeight,
-            ] as number[];
-          }}
-          forceScreenshotSourceSize={true}
-        />
-        <canvas
-          id="cv1"
-          ref={videoCanvasRef}
-          style={{
-            position: "absolute",
-            zIndex: 10,
-            backgroundColor: "rgba(0,0,0,0)",
-          }}
-        ></canvas>
-      </div>
-      <div className="flex flex-col items-center justify-center">
-        <div className="m-5 flex flex-row flex-wrap items-center justify-center gap-1">
-          <div className="flex  items-stretch justify-center gap-1">
-            {/* <Button
+    <>
+      <DrugInfo videoCanvasRef={videoCanvasRef}  webcamRef={webcamRef} />
+      <div className="align-center flex w-full flex-col justify-evenly">
+        {/* {isLoading && <p className="text-center my-4">Loading model...</p>} */}
+        <div
+          id="webcam-container"
+          className="webcam-container relative flex items-center justify-center"
+        >
+          {/* <LoadingOverlay visible={isLoading} /> */}
+          <Webcam
+            mirrored={facingMode === "user"}
+            audio={false}
+            ref={webcamRef}
+            screenshotFormat="image/jpeg"
+            imageSmoothing={true}
+            videoConstraints={{
+              facingMode: facingMode,
+              // width: width,
+              // height: height,
+            }}
+            onLoadedMetadata={() => {
+              setWebcamCanvasOverlaySize();
+              originalSize.current = [
+                webcamRef.current!.video!.offsetWidth,
+                webcamRef.current!.video!.offsetHeight,
+              ] as number[];
+            }}
+            forceScreenshotSourceSize={true}
+          />
+          <canvas
+            id="cv1"
+            ref={videoCanvasRef}
+            style={{
+              position: "absolute",
+              zIndex: 10,
+              backgroundColor: "rgba(0,0,0,0)",
+            }}
+          ></canvas>
+        </div>
+        <div className="flex flex-col items-center justify-center">
+          <div className="m-5 flex flex-row flex-wrap items-center justify-center gap-1">
+            <div className="flex  items-stretch justify-center gap-1">
+              {/* <Button
               onClick={async () => {
                 const startTime = Date.now();
                 await processImage();
@@ -211,66 +200,23 @@ const WebcamComponent = ({
               Capture Photo
             </Button> */}
 
-            <Button
-              color={liveDetection.current ? "red" : "blue"}
-              onClick={async () => {
-                if (liveDetection.current) {
-                  liveDetection.current = false;
-                } else {
-                  runLiveDetection();
-                }
-              }}
-            >
-              Live Detection
-            </Button>
-          </div>
-          <div className="flex items-stretch justify-center gap-1">
-            {/* <Button
-              onClick={() => {
-                reset();
-                setFacingMode(facingMode === "user" ? "environment" : "user");
-              }}
-            >
-              Switch Camera
-            </Button> */}
-            {/* <Button
-              onClick={() => {
-                reset();
-                changeModelResolution();
-              }}
-            >
-              Change Model
-            </Button>
-            <Button
-              onClick={reset}
-            >
-              Reset
-            </Button> */}
+              <Button
+                color={liveDetection.current ? "red" : "blue"}
+                onClick={async () => {
+                  if (liveDetection.current) {
+                    liveDetection.current = false;
+                  } else {
+                    runLiveDetection();
+                  }
+                }}
+              >
+                Live Detection
+              </Button>
+            </div>
           </div>
         </div>
-        {/* <div>Using {modelName}</div>
-        <div className="items-cente gap-4r flex w-full flex-row flex-wrap justify-center gap-3 px-5">
-          <div>
-            {"Model Inference Time: " + inferenceTime.toFixed() + "ms"}
-            <br />
-            {"Total Time: " + totalTime.toFixed() + "ms"}
-            <br />
-            {"Overhead Time: +" + (totalTime - inferenceTime).toFixed(2) + "ms"}
-          </div>
-          <div>
-            <div>
-              {"Model FPS: " + (1000 / inferenceTime).toFixed(2) + "fps"}
-            </div>
-            <div>{"Total FPS: " + (1000 / totalTime).toFixed(2) + "fps"}</div>
-            <div>
-              {"Overhead FPS: " +
-                (1000 * (1 / totalTime - 1 / inferenceTime)).toFixed(2) +
-                "fps"}
-            </div>
-          </div>
-        </div> */}
       </div>
-    </div>
+    </>
   );
 };
 

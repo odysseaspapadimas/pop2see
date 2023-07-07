@@ -14,7 +14,7 @@ export const AccountScalarFieldEnumSchema = z.enum(['id','userId','type','provid
 
 export const ChatScalarFieldEnumSchema = z.enum(['id','createdAt','updatedAt','name','userId']);
 
-export const DrugScalarFieldEnumSchema = z.enum(['id','createdAt','updatedAt','name','dosage','doses']);
+export const DrugScalarFieldEnumSchema = z.enum(['id','createdAt','updatedAt','galId','name','concentration','category','doses','indications','dosage','route']);
 
 export const MessageScalarFieldEnumSchema = z.enum(['id','createdAt','updatedAt','role','content','chatId']);
 
@@ -125,12 +125,17 @@ export type Message = z.infer<typeof MessageSchema>
 /////////////////////////////////////////
 
 export const DrugSchema = z.object({
-  id: z.string().cuid(),
+  id: z.string(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
-  name: z.string(),
-  dosage: z.string(),
-  doses: z.string(),
+  galId: z.string().nullable(),
+  name: z.string().nullable(),
+  concentration: z.string().nullable(),
+  category: z.string().nullable(),
+  doses: z.string().nullable(),
+  indications: z.string().nullable(),
+  dosage: z.string().nullable(),
+  route: z.string().nullable(),
 })
 
 export type Drug = z.infer<typeof DrugSchema>
@@ -299,9 +304,14 @@ export const DrugSelectSchema: z.ZodType<Prisma.DrugSelect> = z.object({
   id: z.boolean().optional(),
   createdAt: z.boolean().optional(),
   updatedAt: z.boolean().optional(),
+  galId: z.boolean().optional(),
   name: z.boolean().optional(),
-  dosage: z.boolean().optional(),
+  concentration: z.boolean().optional(),
+  category: z.boolean().optional(),
   doses: z.boolean().optional(),
+  indications: z.boolean().optional(),
+  dosage: z.boolean().optional(),
+  route: z.boolean().optional(),
 }).strict()
 
 // VERIFICATION TOKEN
@@ -603,31 +613,46 @@ export const DrugWhereInputSchema: z.ZodType<Prisma.DrugWhereInput> = z.object({
   id: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
   createdAt: z.union([ z.lazy(() => DateTimeFilterSchema),z.coerce.date() ]).optional(),
   updatedAt: z.union([ z.lazy(() => DateTimeFilterSchema),z.coerce.date() ]).optional(),
-  name: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
-  dosage: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
-  doses: z.union([ z.lazy(() => StringFilterSchema),z.string() ]).optional(),
+  galId: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
+  name: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
+  concentration: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
+  category: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
+  doses: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
+  indications: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
+  dosage: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
+  route: z.union([ z.lazy(() => StringNullableFilterSchema),z.string() ]).optional().nullable(),
 }).strict();
 
 export const DrugOrderByWithRelationInputSchema: z.ZodType<Prisma.DrugOrderByWithRelationInput> = z.object({
   id: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional(),
+  galId: z.lazy(() => SortOrderSchema).optional(),
   name: z.lazy(() => SortOrderSchema).optional(),
+  concentration: z.lazy(() => SortOrderSchema).optional(),
+  category: z.lazy(() => SortOrderSchema).optional(),
+  doses: z.lazy(() => SortOrderSchema).optional(),
+  indications: z.lazy(() => SortOrderSchema).optional(),
   dosage: z.lazy(() => SortOrderSchema).optional(),
-  doses: z.lazy(() => SortOrderSchema).optional()
+  route: z.lazy(() => SortOrderSchema).optional()
 }).strict();
 
 export const DrugWhereUniqueInputSchema: z.ZodType<Prisma.DrugWhereUniqueInput> = z.object({
-  id: z.string().cuid().optional()
+  id: z.string().optional()
 }).strict();
 
 export const DrugOrderByWithAggregationInputSchema: z.ZodType<Prisma.DrugOrderByWithAggregationInput> = z.object({
   id: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional(),
+  galId: z.lazy(() => SortOrderSchema).optional(),
   name: z.lazy(() => SortOrderSchema).optional(),
-  dosage: z.lazy(() => SortOrderSchema).optional(),
+  concentration: z.lazy(() => SortOrderSchema).optional(),
+  category: z.lazy(() => SortOrderSchema).optional(),
   doses: z.lazy(() => SortOrderSchema).optional(),
+  indications: z.lazy(() => SortOrderSchema).optional(),
+  dosage: z.lazy(() => SortOrderSchema).optional(),
+  route: z.lazy(() => SortOrderSchema).optional(),
   _count: z.lazy(() => DrugCountOrderByAggregateInputSchema).optional(),
   _max: z.lazy(() => DrugMaxOrderByAggregateInputSchema).optional(),
   _min: z.lazy(() => DrugMinOrderByAggregateInputSchema).optional()
@@ -640,9 +665,14 @@ export const DrugScalarWhereWithAggregatesInputSchema: z.ZodType<Prisma.DrugScal
   id: z.union([ z.lazy(() => StringWithAggregatesFilterSchema),z.string() ]).optional(),
   createdAt: z.union([ z.lazy(() => DateTimeWithAggregatesFilterSchema),z.coerce.date() ]).optional(),
   updatedAt: z.union([ z.lazy(() => DateTimeWithAggregatesFilterSchema),z.coerce.date() ]).optional(),
-  name: z.union([ z.lazy(() => StringWithAggregatesFilterSchema),z.string() ]).optional(),
-  dosage: z.union([ z.lazy(() => StringWithAggregatesFilterSchema),z.string() ]).optional(),
-  doses: z.union([ z.lazy(() => StringWithAggregatesFilterSchema),z.string() ]).optional(),
+  galId: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
+  name: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
+  concentration: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
+  category: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
+  doses: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
+  indications: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
+  dosage: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
+  route: z.union([ z.lazy(() => StringNullableWithAggregatesFilterSchema),z.string() ]).optional().nullable(),
 }).strict();
 
 export const VerificationTokenWhereInputSchema: z.ZodType<Prisma.VerificationTokenWhereInput> = z.object({
@@ -1032,66 +1062,101 @@ export const MessageUncheckedUpdateManyInputSchema: z.ZodType<Prisma.MessageUnch
 }).strict();
 
 export const DrugCreateInputSchema: z.ZodType<Prisma.DrugCreateInput> = z.object({
-  id: z.string().cuid().optional(),
+  id: z.string(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional(),
-  name: z.string(),
-  dosage: z.string(),
-  doses: z.string()
+  galId: z.string().optional().nullable(),
+  name: z.string().optional().nullable(),
+  concentration: z.string().optional().nullable(),
+  category: z.string().optional().nullable(),
+  doses: z.string().optional().nullable(),
+  indications: z.string().optional().nullable(),
+  dosage: z.string().optional().nullable(),
+  route: z.string().optional().nullable()
 }).strict();
 
 export const DrugUncheckedCreateInputSchema: z.ZodType<Prisma.DrugUncheckedCreateInput> = z.object({
-  id: z.string().cuid().optional(),
+  id: z.string(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional(),
-  name: z.string(),
-  dosage: z.string(),
-  doses: z.string()
+  galId: z.string().optional().nullable(),
+  name: z.string().optional().nullable(),
+  concentration: z.string().optional().nullable(),
+  category: z.string().optional().nullable(),
+  doses: z.string().optional().nullable(),
+  indications: z.string().optional().nullable(),
+  dosage: z.string().optional().nullable(),
+  route: z.string().optional().nullable()
 }).strict();
 
 export const DrugUpdateInputSchema: z.ZodType<Prisma.DrugUpdateInput> = z.object({
-  id: z.union([ z.string().cuid(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
-  name: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  dosage: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  doses: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  galId: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  name: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  concentration: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  category: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  doses: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  indications: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  dosage: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  route: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
 }).strict();
 
 export const DrugUncheckedUpdateInputSchema: z.ZodType<Prisma.DrugUncheckedUpdateInput> = z.object({
-  id: z.union([ z.string().cuid(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
-  name: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  dosage: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  doses: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  galId: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  name: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  concentration: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  category: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  doses: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  indications: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  dosage: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  route: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
 }).strict();
 
 export const DrugCreateManyInputSchema: z.ZodType<Prisma.DrugCreateManyInput> = z.object({
-  id: z.string().cuid().optional(),
+  id: z.string(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional(),
-  name: z.string(),
-  dosage: z.string(),
-  doses: z.string()
+  galId: z.string().optional().nullable(),
+  name: z.string().optional().nullable(),
+  concentration: z.string().optional().nullable(),
+  category: z.string().optional().nullable(),
+  doses: z.string().optional().nullable(),
+  indications: z.string().optional().nullable(),
+  dosage: z.string().optional().nullable(),
+  route: z.string().optional().nullable()
 }).strict();
 
 export const DrugUpdateManyMutationInputSchema: z.ZodType<Prisma.DrugUpdateManyMutationInput> = z.object({
-  id: z.union([ z.string().cuid(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
-  name: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  dosage: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  doses: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  galId: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  name: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  concentration: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  category: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  doses: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  indications: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  dosage: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  route: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
 }).strict();
 
 export const DrugUncheckedUpdateManyInputSchema: z.ZodType<Prisma.DrugUncheckedUpdateManyInput> = z.object({
-  id: z.union([ z.string().cuid(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  id: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
   createdAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
   updatedAt: z.union([ z.coerce.date(),z.lazy(() => DateTimeFieldUpdateOperationsInputSchema) ]).optional(),
-  name: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  dosage: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
-  doses: z.union([ z.string(),z.lazy(() => StringFieldUpdateOperationsInputSchema) ]).optional(),
+  galId: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  name: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  concentration: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  category: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  doses: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  indications: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  dosage: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
+  route: z.union([ z.string(),z.lazy(() => NullableStringFieldUpdateOperationsInputSchema) ]).optional().nullable(),
 }).strict();
 
 export const VerificationTokenCreateInputSchema: z.ZodType<Prisma.VerificationTokenCreateInput> = z.object({
@@ -1513,27 +1578,42 @@ export const DrugCountOrderByAggregateInputSchema: z.ZodType<Prisma.DrugCountOrd
   id: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional(),
+  galId: z.lazy(() => SortOrderSchema).optional(),
   name: z.lazy(() => SortOrderSchema).optional(),
+  concentration: z.lazy(() => SortOrderSchema).optional(),
+  category: z.lazy(() => SortOrderSchema).optional(),
+  doses: z.lazy(() => SortOrderSchema).optional(),
+  indications: z.lazy(() => SortOrderSchema).optional(),
   dosage: z.lazy(() => SortOrderSchema).optional(),
-  doses: z.lazy(() => SortOrderSchema).optional()
+  route: z.lazy(() => SortOrderSchema).optional()
 }).strict();
 
 export const DrugMaxOrderByAggregateInputSchema: z.ZodType<Prisma.DrugMaxOrderByAggregateInput> = z.object({
   id: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional(),
+  galId: z.lazy(() => SortOrderSchema).optional(),
   name: z.lazy(() => SortOrderSchema).optional(),
+  concentration: z.lazy(() => SortOrderSchema).optional(),
+  category: z.lazy(() => SortOrderSchema).optional(),
+  doses: z.lazy(() => SortOrderSchema).optional(),
+  indications: z.lazy(() => SortOrderSchema).optional(),
   dosage: z.lazy(() => SortOrderSchema).optional(),
-  doses: z.lazy(() => SortOrderSchema).optional()
+  route: z.lazy(() => SortOrderSchema).optional()
 }).strict();
 
 export const DrugMinOrderByAggregateInputSchema: z.ZodType<Prisma.DrugMinOrderByAggregateInput> = z.object({
   id: z.lazy(() => SortOrderSchema).optional(),
   createdAt: z.lazy(() => SortOrderSchema).optional(),
   updatedAt: z.lazy(() => SortOrderSchema).optional(),
+  galId: z.lazy(() => SortOrderSchema).optional(),
   name: z.lazy(() => SortOrderSchema).optional(),
+  concentration: z.lazy(() => SortOrderSchema).optional(),
+  category: z.lazy(() => SortOrderSchema).optional(),
+  doses: z.lazy(() => SortOrderSchema).optional(),
+  indications: z.lazy(() => SortOrderSchema).optional(),
   dosage: z.lazy(() => SortOrderSchema).optional(),
-  doses: z.lazy(() => SortOrderSchema).optional()
+  route: z.lazy(() => SortOrderSchema).optional()
 }).strict();
 
 export const VerificationTokenIdentifierTokenCompoundUniqueInputSchema: z.ZodType<Prisma.VerificationTokenIdentifierTokenCompoundUniqueInput> = z.object({
