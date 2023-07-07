@@ -88,13 +88,13 @@ model Drug {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    name          String
-    concentration String
-    category      String
-    doses         String
-    indications   String
-    dosage        String
-    route         String
+    name          String?
+    concentration String?
+    category      String?
+    doses         String?
+    indications   String?
+    dosage        String?
+    route         String?
 }
 
 enum Role {
