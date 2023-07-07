@@ -9,10 +9,16 @@ type Props = {
   vision: () => Promise<void>;
   running: boolean;
   expDate: string;
-  setExpDate: React.Dispatch<React.SetStateAction<string>>
+  setExpDate: React.Dispatch<React.SetStateAction<string>>;
 };
 
-const DrugInfoDrawer = ({ canvasRef, vision, running, expDate, setExpDate }: Props) => {
+const DrugInfoDrawer = ({
+  canvasRef,
+  vision,
+  running,
+  expDate,
+  setExpDate,
+}: Props) => {
   const [opened, { open, close }] = useDisclosure(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
@@ -24,6 +30,12 @@ const DrugInfoDrawer = ({ canvasRef, vision, running, expDate, setExpDate }: Pro
       onSuccess: (data) => {
         if (data) {
           if (opened) return;
+          //tts
+          const synth = window.speechSynthesis;
+          const utterThis = new SpeechSynthesisUtterance(
+            "Drug information found"
+          );
+          synth.speak(utterThis);
           open();
           if (!running) {
             vision();
