@@ -84,13 +84,17 @@ model Message {
 }
 
 model Drug {
-    id        String   @id @default(cuid())
+    id        String   @id
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    name   String
-    dosage String
-    doses  String
+    name          String
+    concentration String
+    category      String
+    doses         String
+    indications   String
+    dosage        String
+    route         String
 }
 
 enum Role {
