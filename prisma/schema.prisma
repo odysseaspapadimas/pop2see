@@ -88,6 +88,7 @@ model Drug {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
+    galId         String?
     name          String?
     concentration String?
     category      String?
