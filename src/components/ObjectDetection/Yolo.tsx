@@ -9,12 +9,6 @@ import { useEffect } from "react";
 import { runModelUtils } from "../../utils";
 import { useMutation } from "@tanstack/react-query";
 import { pollyTts } from "src/utils/polly";
-import { QrScanner } from "@yudiel/react-qr-scanner";
-import { Center, Container, Drawer, Loader } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { api } from "src/utils/api";
-import DrugInfoDrawer from "./DrugInfoDrawer";
-import TextRecognition from "./TextRecognition";
 
 const RES_TO_MODEL: [number[], string][] = [
   [[256, 256], "yolov7-tiny_256x256.onnx"],
