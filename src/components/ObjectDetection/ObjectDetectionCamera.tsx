@@ -24,18 +24,14 @@ type Props = {
   modelName: string;
 };
 
-const WebcamComponent = ({
-  preprocess,
-  postprocess,
-  session,
-}: Props) => {
+const WebcamComponent = ({ preprocess, postprocess, session }: Props) => {
   const [, setInferenceTime] = useState<number>(0);
   const [, setTotalTime] = useState<number>(0);
   const webcamRef = useRef<Webcam>(null);
   const videoCanvasRef = useRef<HTMLCanvasElement>(null);
   const liveDetection = useRef<boolean>(false);
 
-  const [facingMode,] = useState<string>("environment");
+  const [facingMode] = useState<string>("environment");
   const originalSize = useRef<number[]>([0, 0]);
 
   const capture = () => {
@@ -114,7 +110,6 @@ const WebcamComponent = ({
   //   ctx.drawImage(boxCtx.canvas, 0, 0, ctx.canvas.width, ctx.canvas.height);
   // };
 
-
   const setWebcamCanvasOverlaySize = () => {
     const element = webcamRef.current!.video!;
     if (!element) {
@@ -149,7 +144,6 @@ const WebcamComponent = ({
 
   return (
     <>
-      <DrugInfo videoCanvasRef={videoCanvasRef}  webcamRef={webcamRef} />
       <div className="align-center flex w-full flex-col justify-evenly">
         {/* {isLoading && <p className="text-center my-4">Loading model...</p>} */}
         <div
@@ -188,7 +182,7 @@ const WebcamComponent = ({
           ></canvas>
         </div>
         <div className="flex flex-col items-center justify-center">
-          <div className="m-5 flex flex-row flex-wrap items-center justify-center gap-1">
+          <div className="my-2 flex flex-row flex-wrap items-center justify-center gap-1">
             <div className="flex  items-stretch justify-center gap-1">
               {/* <Button
               onClick={async () => {
@@ -214,6 +208,7 @@ const WebcamComponent = ({
               </Button>
             </div>
           </div>
+              <DrugInfo videoCanvasRef={videoCanvasRef} webcamRef={webcamRef} />
         </div>
       </div>
     </>
