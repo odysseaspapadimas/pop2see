@@ -37,6 +37,7 @@ const Yolo = () => {
 
   useEffect(() => {
     const getSession = async () => {
+      let errorCount = 0;
       try {
         const session = await runModelUtils.createModelCpu(
           `./_next/static/chunks/pages/${modelName}`
@@ -46,12 +47,18 @@ const Yolo = () => {
       } catch (error) {
         console.log("Error occured, retrying in 2 seconds", error);
         setTimeout(() => {
+          errorCount++;
           getSession();
+
+          if (errorCount >= 8) {
+            console.log("refresh");
+            window.location.reload();
+          }
         }, 2000);
       }
     };
     getSession();
-  }, [modelName]);
+  }, [modelName, isLoading]);
 
   const changeModelResolution = () => {
     const index = RES_TO_MODEL.findIndex((item) => item[0] === modelResolution);

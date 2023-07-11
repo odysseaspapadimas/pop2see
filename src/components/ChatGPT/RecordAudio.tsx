@@ -22,6 +22,7 @@ const RecordAudio = ({
 
     formData.append("file", audioData, "audio.mp3");
     formData.append("model", "whisper-1");
+    formData.append("language", "en");
 
     console.log(formData, "formData");
 

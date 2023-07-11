@@ -2,7 +2,7 @@ import Webcam from "react-webcam";
 import { useRef, useState } from "react";
 import { runModelUtils } from "src/utils";
 import { InferenceSession, Tensor } from "onnxruntime-web";
-import { Button } from "@mantine/core";
+import { Button, LoadingOverlay } from "@mantine/core";
 import DrugInfo from "./DrugInfo";
 
 type Props = {
@@ -24,7 +24,12 @@ type Props = {
   modelName: string;
 };
 
-const WebcamComponent = ({ preprocess, postprocess, session }: Props) => {
+const WebcamComponent = ({
+  preprocess,
+  postprocess,
+  isLoading,
+  session,
+}: Props) => {
   const [, setInferenceTime] = useState<number>(0);
   const [, setTotalTime] = useState<number>(0);
   const webcamRef = useRef<Webcam>(null);
@@ -145,12 +150,12 @@ const WebcamComponent = ({ preprocess, postprocess, session }: Props) => {
   return (
     <>
       <div className="align-center flex w-full flex-col justify-evenly">
-        {/* {isLoading && <p className="text-center my-4">Loading model...</p>} */}
+        {isLoading && <p className="my-4 text-center">Loading model...</p>}
         <div
           id="webcam-container"
           className="webcam-container relative flex items-center justify-center"
         >
-          {/* <LoadingOverlay visible={isLoading} /> */}
+          <LoadingOverlay visible={isLoading} />
           <Webcam
             mirrored={facingMode === "user"}
             audio={false}
@@ -195,6 +200,7 @@ const WebcamComponent = ({ preprocess, postprocess, session }: Props) => {
             </Button> */}
 
               <Button
+                disabled={isLoading}
                 color={liveDetection.current ? "red" : "blue"}
                 onClick={async () => {
                   if (liveDetection.current) {
@@ -208,7 +214,7 @@ const WebcamComponent = ({ preprocess, postprocess, session }: Props) => {
               </Button>
             </div>
           </div>
-              <DrugInfo videoCanvasRef={videoCanvasRef} webcamRef={webcamRef} />
+          <DrugInfo videoCanvasRef={videoCanvasRef} webcamRef={webcamRef} />
         </div>
       </div>
     </>

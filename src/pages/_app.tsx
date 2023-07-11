@@ -95,9 +95,9 @@ const MyApp = ({
           <Header />
           {/* If component doesn't have requireAuth property set to false then requireAuth */}
           {Component.requireAuth !== false ? (
-            <AuthGuard>
+           <AuthGuard>
               <Component {...pageProps} />
-            </AuthGuard>
+           </AuthGuard>
           ) : (
             Component.requireAuth === false && <Component {...pageProps} />
           )}

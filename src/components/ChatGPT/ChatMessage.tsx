@@ -1,10 +1,10 @@
 import { ActionIcon, useMantineTheme } from "@mantine/core";
 import { Prism } from "@mantine/prism";
-import { IconVolume } from "@tabler/icons-react";
+import { IconPlayerStopFilled, IconVolume } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { pollyTts } from "src/utils/polly";
 
 type Props = {
@@ -15,6 +15,8 @@ type Props = {
 
 const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [audioPaused, setAudioPaused] = useState(true);
+
   const theme = useMantineTheme();
 
   const getAudio = useMutation({
@@ -23,13 +25,10 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
       if (audioRef.current) {
         audioRef.current.src = audioUrl;
         audioRef.current.play();
+        setAudioPaused(false);
       }
     },
   });
-
-  useEffect(() => {
-    // console.log(message, 'msg')
-  }, [message])
 
   const getRenderedMessage = (m: Message) => {
     if (m.content === "" && m.function_call !== undefined) {
@@ -73,10 +72,10 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
         <div>
           {message.role === "user" ? (
             <p className="whitespace-pre-line">{message.content}</p>
-          ) : (
-            message.role === "assistant" ? (
-              <>
-                <div className="absolute right-3 top-3">
+          ) : message.role === "assistant" ? (
+            <>
+              <div className="absolute right-3 top-3">
+                {audioPaused ? (
                   <ActionIcon
                     loading={getAudio.isLoading}
                     disabled={isLoadingResponse}
@@ -85,28 +84,38 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
                   >
                     <IconVolume />
                   </ActionIcon>
-                  <audio ref={audioRef}></audio>
-                </div>
-                {message.content.split("```").map((text, index) =>
-                  index % 2 === 0 ? (
-                    <p className="whitespace-pre-line" key={index}>
-                      {text}
-                    </p>
-                  ) : (
-                    <Prism
-                      key={index}
-                      // @ts-ignore
-                      language={text.split("\n")[0]}
-                      className=""
-                    >
-                      {text.split("\n").slice(1).join("\n")}
-                    </Prism>
-                  )
+                ) : (
+                  <ActionIcon
+                    onClick={() => {
+                      setAudioPaused(true)
+                      audioRef.current?.pause()
+                    }}
+                    aria-label="stop text to speech"
+                  >
+                    <IconPlayerStopFilled />
+                  </ActionIcon>
                 )}
-              </>
-            ) : (
-              getRenderedMessage(message)
-            )
+                <audio ref={audioRef}></audio>
+              </div>
+              {message.content.split("```").map((text, index) =>
+                index % 2 === 0 ? (
+                  <p className="whitespace-pre-line" key={index}>
+                    {text}
+                  </p>
+                ) : (
+                  <Prism
+                    key={index}
+                    // @ts-ignore
+                    language={text.split("\n")[0]}
+                    className=""
+                  >
+                    {text.split("\n").slice(1).join("\n")}
+                  </Prism>
+                )
+              )}
+            </>
+          ) : (
+            getRenderedMessage(message)
           )}
         </div>
       </div>

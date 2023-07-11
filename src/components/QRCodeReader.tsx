@@ -38,7 +38,6 @@ const QRCodeReader = () => {
   });
 
   const handleDecode = (result: string) => {
-    console.log(isUrl(result), "result");
     setData(result);
     setAnimate(true);
     setTimeout(() => {

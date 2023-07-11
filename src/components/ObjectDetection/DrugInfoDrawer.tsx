@@ -47,8 +47,6 @@ const DrugInfoDrawer = ({
     }
   );
 
-  console.log(lastResult, !!lastResult, drugQuery.data, "result");
-
   return (
     <>
       {lastResult && !opened &&  (
