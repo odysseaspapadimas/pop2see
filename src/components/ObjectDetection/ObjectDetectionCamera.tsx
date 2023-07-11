@@ -147,6 +147,17 @@ const WebcamComponent = ({
   //   return <div>Loading...</div>;
   // }
 
+  const clearCanvas = () => {
+    const canvas = videoCanvasRef.current;
+    if (!canvas) {
+      throw new Error("Canvas not found");
+    }
+    const context = canvas.getContext("2d", {
+      willReadFrequently: true,
+    })!;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+  };
+
   return (
     <>
       <div className="align-center flex w-full flex-col justify-evenly">
@@ -205,6 +216,7 @@ const WebcamComponent = ({
                 onClick={async () => {
                   if (liveDetection.current) {
                     liveDetection.current = false;
+                    clearCanvas();
                   } else {
                     runLiveDetection();
                   }
