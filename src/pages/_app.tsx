@@ -1,4 +1,4 @@
-import { type AppProps } from "next/app";
+import NextApp, { AppContext, type AppProps } from "next/app";
 import { SessionProvider } from "next-auth/react";
 
 import { api } from "src/utils/api";
@@ -31,6 +31,8 @@ type AppPropsWithAuth = AppProps & {
   Component: NextPageWithAuth;
 };
 
+export const myCache = createEmotionCache({ key: "mantine" });
+
 const MyApp = ({
   Component,
   pageProps: { session, ...pageProps },
@@ -47,63 +49,62 @@ const MyApp = ({
 
   useHotkeys([["mod+J", () => toggleColorScheme()]]);
 
-  const myCache = createEmotionCache({ key: "mantine" });
 
   return (
-    <SessionProvider session={session}>
+    <MantineProvider
+      emotionCache={myCache}
+      withGlobalStyles
+      withNormalizeCSS
+      theme={{
+        fontFamily: poppins.style.fontFamily,
+        colors: {
+          dark: [
+            "#FFFFFF",
+            "#A6A7AB",
+            "#909296",
+            "#5C5F66",
+            "#373A40",
+            "#2C2E33",
+            "#25262B",
+            "#1A1B1E",
+            "#141517",
+            "#101113",
+          ],
+          light: [
+            "#ffffff",
+            "#e6e6e6",
+            "#cccccc",
+            "#b3b3b3",
+            "#999999",
+            "#808080",
+            "#666666",
+            "#4c4c4c",
+            "#333333",
+            "#191919",
+          ],
+        },
+        primaryColor: "blue",
+        /** Put your mantine theme override here */
+        colorScheme: colorScheme,
+      }}
+    >
       <ColorSchemeProvider
         colorScheme={colorScheme}
         toggleColorScheme={toggleColorScheme}
       >
-        <MantineProvider
-          emotionCache={myCache}
-          withGlobalStyles
-          withNormalizeCSS
-          theme={{
-            fontFamily: poppins.style.fontFamily,
-            colors: {
-              dark: [
-                "#FFFFFF",
-                "#A6A7AB",
-                "#909296",
-                "#5C5F66",
-                "#373A40",
-                "#2C2E33",
-                "#25262B",
-                "#1A1B1E",
-                "#141517",
-                "#101113",
-              ],
-              light: [
-                "#ffffff",
-                "#e6e6e6",
-                "#cccccc",
-                "#b3b3b3",
-                "#999999",
-                "#808080",
-                "#666666",
-                "#4c4c4c",
-                "#333333",
-                "#191919",
-              ],
-            },
-            primaryColor: "blue",
-            /** Put your mantine theme override here */
-            colorScheme: colorScheme,
-          }}
-        >
+        <SessionProvider session={session}>
           <Header />
           {/* If component doesn't have requireAuth property set to false then requireAuth */}
           {Component.requireAuth !== false ? (
-           <AuthGuard>
+            <AuthGuard>
               <Component {...pageProps} />
-           </AuthGuard>
+            </AuthGuard>
           ) : (
             Component.requireAuth === false && <Component {...pageProps} />
           )}
-        </MantineProvider>
+        </SessionProvider>
       </ColorSchemeProvider>
-    </SessionProvider>
+    </MantineProvider>
   );
 };
 
@@ -111,3 +112,11 @@ const I18nApp = appWithTranslation(MyApp, nextI18nConfig);
 const TRPCApp = api.withTRPC(I18nApp);
 
 export default TRPCApp;
+
+MyApp.getInitialProps = async (appContext: AppContext) => {
+  const appProps = await NextApp.getInitialProps(appContext);
+  return {
+    ...appProps,
+    colorScheme: localStorage.getItem('mantine-color-scheme') || 'dark',
+  };
+};
