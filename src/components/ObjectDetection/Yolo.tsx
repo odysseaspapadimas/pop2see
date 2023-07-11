@@ -36,8 +36,8 @@ const Yolo = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
+    let errorCount = 0;
     const getSession = async () => {
-      let errorCount = 0;
       try {
         const session = await runModelUtils.createModelCpu(
           `./_next/static/chunks/pages/${modelName}`
