@@ -40,7 +40,7 @@ const DrugInfoDrawer = ({
           open();
           setLastResult(result);
           if (!running) {
-            // vision();
+            vision();
           }
         }
       },
