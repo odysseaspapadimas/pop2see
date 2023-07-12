@@ -4,7 +4,7 @@ import { IconPlayerStopFilled, IconVolume } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pollyTts } from "src/utils/polly";
 
 type Props = {
@@ -16,6 +16,22 @@ type Props = {
 const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [audioPaused, setAudioPaused] = useState(true);
+
+  const handleAudioEnded = () => {
+    // Audio has finished playing
+    setAudioPaused(true);
+  };
+  useEffect(() => {
+    if(!audioRef.current) return;
+    const audio = audioRef.current;
+    // Add event listener to the audio element
+    audio.addEventListener("ended", handleAudioEnded);
+
+    // Clean up the event listener on component unmount
+    return () => {
+      audio.removeEventListener("ended", handleAudioEnded);
+    };
+  }, [audioRef]);
 
   const theme = useMantineTheme();
 

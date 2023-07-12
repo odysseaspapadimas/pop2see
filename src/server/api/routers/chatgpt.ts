@@ -138,14 +138,18 @@ export const chatgptRouter = createTRPCRouter({
     }),
 
   createChat: protectedProcedure
-    .input(z.object({ message: z.string() }))
+    .input(z.object({ id: z.string(), message: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const chat = await ctx.prisma.chat.create({
         data: {
+          id: input.id,
           userId: ctx.session.user.id,
           messages: {
             create: [{ content: input.message, role: "USER" }],
           },
+        },
+        include: {
+          messages: true,
         },
       });
 
@@ -163,8 +167,10 @@ export const chatgptRouter = createTRPCRouter({
     }),
   getWeather: protectedProcedure
     .input(z.object({ location: z.string() }))
-    .mutation(async ({  input }) => {
-      const geoResult = await fetch(`http://api.openweathermap.org/geo/1.0/direct?q=${input.location}&limit=1&appid=${process.env.WEATHER_API_KEY}`);
+    .mutation(async ({ input }) => {
+      const geoResult = await fetch(
+        `http://api.openweathermap.org/geo/1.0/direct?q=${input.location}&limit=1&appid=${process.env.WEATHER_API_KEY}`
+      );
 
       const geoData = await geoResult.json();
 
@@ -172,9 +178,19 @@ export const chatgptRouter = createTRPCRouter({
         throw new Error("No location found");
       }
 
-      const { lat, lon, local_names } : {lat: number, lon: number, local_names: {[key: string]: string}, country: string} = geoData[0];
+      const {
+        lat,
+        lon,
+      }: {
+        lat: number;
+        lon: number;
+        local_names: { [key: string]: string };
+        country: string;
+      } = geoData[0];
 
-      const weatherResult = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${process.env.WEATHER_API_KEY}&units=metric`)
+      const weatherResult = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${process.env.WEATHER_API_KEY}&units=metric`
+      );
 
       const weatherData = await weatherResult.json();
 

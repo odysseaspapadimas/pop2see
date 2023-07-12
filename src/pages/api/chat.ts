@@ -42,7 +42,8 @@ const functions: ChatCompletionFunctions[] = [
   },
   {
     name: "scan_barcode",
-    description: "Open QR scanner. Answer by saying only 'Sure, opening QR Scanner shortly'.",
+    description:
+      "Open QR scanner. Answer by saying only 'Sure, opening QR Scanner shortly'.",
     parameters: {
       type: "object",
       properties: {},
@@ -89,7 +90,7 @@ export default async function handler(req: NextRequest) {
     chatName,
     promptString,
   }: {
-    messages: CreateChatCompletionRequest["messages"];
+    messages: CreateChatCompletionRequest["messages"] & { file?: string }[];
     function_call: CreateChatCompletionRequestFunctionCall;
     chatId: string;
     chatName: string;
@@ -99,7 +100,7 @@ export default async function handler(req: NextRequest) {
   if (promptString) {
     messages.unshift({ role: "system", content: promptString });
   }
-
+  
   //console.log(currentLocale(req), "current locale");
 
   const response = await openai.createChatCompletion({

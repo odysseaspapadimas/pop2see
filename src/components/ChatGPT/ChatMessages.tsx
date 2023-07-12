@@ -1,0 +1,75 @@
+import { Center, Loader, ScrollArea } from "@mantine/core";
+import { useRouter } from "next/router";
+import { useContext, useEffect, useRef } from "react";
+import { api } from "src/utils/api";
+import { AiChatContext } from "./ChatsLayout";
+import ChatMessage from "./ChatMessage";
+import { useSession } from "next-auth/react";
+import Head from "next/head";
+
+const ChatMessages = () => {
+  const { data: session } = useSession();
+
+  const router = useRouter();
+  const chatId = router.query.chatId as string;
+
+  const viewportRef = useRef<HTMLDivElement>(null);
+
+  const chat = api.chatgpt.getChat.useQuery({ chatId }, { enabled: !!chatId });
+
+  const { messages, isChatLoading, isLoadingResponse } =
+    useContext(AiChatContext);
+
+  const scrollToBottom = ({ behavior }: { behavior: ScrollBehavior }) =>
+    viewportRef.current?.scrollTo({
+      top: viewportRef.current?.scrollHeight,
+      behavior,
+    });
+
+  useEffect(() => {
+    if(!chat.isFetched) return;
+    scrollToBottom({ behavior: "auto" });
+  }, [isLoadingResponse, chat.isFetched, viewportRef, messages]);
+
+  return (
+    <>
+      <Head>
+        <title>{chat.data ? `${chat.data.name} - Chat` : "Chat"}</title>
+      </Head>
+      {isChatLoading ? (
+        <Center className="h-full">
+          <Loader variant="dots" size="lg" color="blue" />
+        </Center>
+      ) : (
+        <ScrollArea
+          type="auto"
+          viewportRef={viewportRef}
+          style={{ marginBottom: 100 }}
+          className="w-full"
+        >
+          {messages?.map(
+            (message) =>
+              message.role !== "function" &&
+              !(!message.content && message.function_call) && (
+                <ChatMessage
+                  key={message.id}
+                  message={message}
+                  imageSrc={
+                    message.role === "user"
+                      ? session?.user.image ?? "/avatar.png"
+                      : "/logo.png"
+                  }
+                  isLoadingResponse={
+                    isLoadingResponse &&
+                    messages.at(-1)?.id === message.id &&
+                    message.role === "assistant"
+                  }
+                />
+              )
+          )}
+        </ScrollArea>
+      )}
+    </>
+  );
+};
+export default ChatMessages;
