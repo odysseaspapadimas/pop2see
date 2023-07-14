@@ -56,6 +56,8 @@ model User {
     accounts      Account[]
     sessions      Session[]
 
+    showBraille Boolean @default(false)
+
     chats         Chat[]
     promptOptions PromptOptions[]
 }
