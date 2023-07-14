@@ -49,7 +49,6 @@ const MyApp = ({
 
   useHotkeys([["mod+J", () => toggleColorScheme()]]);
 
-
   return (
     <MantineProvider
       emotionCache={myCache}
@@ -117,6 +116,6 @@ MyApp.getInitialProps = async (appContext: AppContext) => {
   const appProps = await NextApp.getInitialProps(appContext);
   return {
     ...appProps,
-    colorScheme: localStorage.getItem('mantine-color-scheme') || 'dark',
+    colorScheme: localStorage.getItem("mantine-color-scheme") || "dark",
   };
 };

@@ -62,4 +62,16 @@ export const userRouter = createTRPCRouter({
 
     return promptString;
   }),
+
+  toggleShowBraille: protectedProcedure.mutation(async ({ ctx }) => {
+    const res = await ctx.prisma.user.update({
+      where: {
+        id: ctx.session.user.id,
+      },
+      data: {
+        showBraille: !ctx.session.user.showBraille,
+      },
+    });
+    return res;
+  }),
 });

@@ -22,12 +22,14 @@ declare module "next-auth" {
     user: {
       id: string;
       promptOptions?: PromptOptionsType[];
+      showBraille: boolean;
       // ...other properties
     } & DefaultSession["user"];
   }
 
   interface User {
     promptOptions?: PromptOptionsType[];
+    showBraille: boolean;
   }
 }
 

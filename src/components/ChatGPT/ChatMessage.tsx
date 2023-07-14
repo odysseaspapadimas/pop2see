@@ -6,14 +6,21 @@ import { Message } from "ai";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { pollyTts } from "src/utils/polly";
+import Braille from "./Braille";
 
 type Props = {
   message: Message;
   imageSrc: string;
   isLoadingResponse: boolean;
+  showBraille: boolean;
 };
 
-const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
+const ChatMessage = ({
+  message,
+  imageSrc,
+  isLoadingResponse,
+  showBraille,
+}: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [audioPaused, setAudioPaused] = useState(true);
 
@@ -22,7 +29,7 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
     setAudioPaused(true);
   };
   useEffect(() => {
-    if(!audioRef.current) return;
+    if (!audioRef.current) return;
     const audio = audioRef.current;
     // Add event listener to the audio element
     audio.addEventListener("ended", handleAudioEnded);
@@ -75,7 +82,7 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
           : theme.colorScheme === "dark"
           ? "bg-gray-700"
           : "bg-gray-200"
-      } relative px-6 py-6 sm:px-12`}
+      } relative px-6 py-10 sm:px-12`}
     >
       <div className="flex items-center space-x-4 ">
         <Image
@@ -90,7 +97,7 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
             <p className="whitespace-pre-line">{message.content}</p>
           ) : message.role === "assistant" ? (
             <>
-              <div className="absolute right-3 top-3">
+              <div className="absolute right-3 top-3 flex items-center space-x-2">
                 {audioPaused ? (
                   <ActionIcon
                     loading={getAudio.isLoading}
@@ -103,14 +110,16 @@ const ChatMessage = ({ message, imageSrc, isLoadingResponse }: Props) => {
                 ) : (
                   <ActionIcon
                     onClick={() => {
-                      setAudioPaused(true)
-                      audioRef.current?.pause()
+                      setAudioPaused(true);
+                      audioRef.current?.pause();
                     }}
                     aria-label="stop text to speech"
                   >
                     <IconPlayerStopFilled />
                   </ActionIcon>
                 )}
+
+                {showBraille && <Braille message={message.content} />}
                 <audio ref={audioRef}></audio>
               </div>
               {message.content.split("```").map((text, index) =>

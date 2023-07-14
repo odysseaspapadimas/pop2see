@@ -19,6 +19,7 @@ import {
   Switch,
   useMantineTheme,
   NativeSelect,
+  Checkbox,
 } from "@mantine/core";
 import { ChangeEvent, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
@@ -28,6 +29,7 @@ import SigninWithGoogle from "./ui/SigninWithGoogle";
 import { IconSun, IconMoon } from "@tabler/icons-react";
 import { useRouter } from "next/router";
 import { useTranslation } from "next-i18next";
+import { api } from "src/utils/api";
 
 const Header = () => {
   const [opened, setOpened] = useState(false);
@@ -38,7 +40,11 @@ const Header = () => {
 
   const router = useRouter();
 
-  const { data: session } = useSession();
+  const { data: session, update: updateSession } = useSession();
+
+  const toggleShowBraille = api.user.toggleShowBraille.useMutation({
+    onSuccess: () => updateSession(),
+  });
 
   const handleLocaleChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const locale = e.target.value;
@@ -81,6 +87,7 @@ const Header = () => {
                 position="bottom-end"
                 withArrow
                 classNames={{ item: "text-base" }}
+                closeOnItemClick={false}
               >
                 <Menu.Target>
                   <button>
@@ -105,8 +112,26 @@ const Header = () => {
                         {/* <Menu.Item disabled={true}>Settings</Menu.Item>
 
                       <Divider my="xs" labelPosition="center" /> */}
-                        <Menu.Item onClick={() => void signOut()}>
+                        <Menu.Item
+                          component="button"
+                          onClick={() => void signOut()}
+                        >
                           Sign-out
+                        </Menu.Item>
+
+                        <Divider aria-hidden="true" />
+
+                        <Menu.Item
+                          onClick={() => toggleShowBraille.mutate()}
+                          aria-label="Turn on braille display"
+                        >
+                          <Group position="apart">
+                            <span>Turn on Braille Display</span>
+                            <Checkbox
+                              checked={session?.user.showBraille}
+                              readOnly
+                            />
+                          </Group>
                         </Menu.Item>
                       </>
                     ) : (
@@ -130,7 +155,6 @@ const Header = () => {
                         </Menu.Item>
                       </>
                     )}
-                    <Divider aria-hidden="true" />
                     <Menu.Item role="none">
                       <ColorSwitch />
                     </Menu.Item>
@@ -167,7 +191,7 @@ const Header = () => {
               <option aria-label="greek" className="bg-primary" value="el">
                 EL
               </option>
-            </select> 
+            </select>
           </Group>
         </Container>
       </MantineHeader>

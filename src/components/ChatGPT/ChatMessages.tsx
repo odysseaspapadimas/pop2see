@@ -6,9 +6,11 @@ import { AiChatContext } from "./ChatsLayout";
 import ChatMessage from "./ChatMessage";
 import { useSession } from "next-auth/react";
 import Head from "next/head";
+import { useOs } from "@mantine/hooks";
 
 const ChatMessages = () => {
   const { data: session } = useSession();
+  const os = useOs();
 
   const router = useRouter();
   const chatId = router.query.chatId as string;
@@ -27,7 +29,7 @@ const ChatMessages = () => {
     });
 
   useEffect(() => {
-    if(!chat.isFetched) return;
+    if (!chat.isFetched) return;
     scrollToBottom({ behavior: "auto" });
   }, [isLoadingResponse, chat.isFetched, viewportRef, messages]);
 
@@ -63,6 +65,10 @@ const ChatMessages = () => {
                     isLoadingResponse &&
                     messages.at(-1)?.id === message.id &&
                     message.role === "assistant"
+                  }
+                  showBraille={
+                    (session?.user.showBraille ?? false) &&
+                    (os !== "ios" && os !== "undetermined")
                   }
                 />
               )
