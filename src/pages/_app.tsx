@@ -17,18 +17,21 @@ import {
 import { Poppins } from "next/font/google";
 import AuthGuard from "src/helpers/AuthGuard";
 import { NextPage } from "next";
+import { ReactElement, useState } from "react";
+import { ChatLayoutContext } from "./chat";
 
 const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800", "900"],
   subsets: ["latin"],
 });
 
-export type NextPageWithAuth<P = {}, IP = P> = NextPage<P, IP> & {
+export type NextPageWithAuthAndLayout<P = {}, IP = P> = NextPage<P, IP> & {
   requireAuth?: boolean;
+  getLayout?: (page: ReactElement) => React.ReactNode;
 };
 
-type AppPropsWithAuth = AppProps & {
-  Component: NextPageWithAuth;
+type AppPropsWithAuthAndLayout = AppProps & {
+  Component: NextPageWithAuthAndLayout;
 };
 
 export const myCache = createEmotionCache({ key: "mantine" });
@@ -36,11 +39,10 @@ export const myCache = createEmotionCache({ key: "mantine" });
 const MyApp = ({
   Component,
   pageProps: { session, ...pageProps },
-}: AppPropsWithAuth) => {
-  const preferredColorScheme = useColorScheme();
+}: AppPropsWithAuthAndLayout) => {
   const [colorScheme, setColorScheme] = useLocalStorage<ColorScheme>({
     key: "mantine-color-scheme",
-    defaultValue: preferredColorScheme,
+    defaultValue: "dark",
     getInitialValueInEffect: true,
   });
 
@@ -48,6 +50,10 @@ const MyApp = ({
     setColorScheme(value || (colorScheme === "dark" ? "light" : "dark"));
 
   useHotkeys([["mod+J", () => toggleColorScheme()]]);
+
+  const [input, setInput] = useState("");
+
+  const getLayout = Component.getLayout ?? ((page) => page);
 
   return (
     <MantineProvider
@@ -93,14 +99,19 @@ const MyApp = ({
       >
         <SessionProvider session={session}>
           <Header />
-          {/* If component doesn't have requireAuth property set to false then requireAuth */}
-          {Component.requireAuth !== false ? (
-            <AuthGuard>
-              <Component {...pageProps} />
-            </AuthGuard>
-          ) : (
-            Component.requireAuth === false && <Component {...pageProps} />
-          )}
+
+          <ChatLayoutContext.Provider value={{ input, setInput }}>
+            {/* If component doesn't have requireAuth property set to false then requireAuth */}
+            {Component.requireAuth !== false ? (
+              <AuthGuard>
+                <>{getLayout(<Component {...pageProps} />)}</>
+              </AuthGuard>
+            ) : (
+              Component.requireAuth === false && (
+                <>{getLayout(<Component {...pageProps} />)}</>
+              )
+            )}
+          </ChatLayoutContext.Provider>
         </SessionProvider>
       </ColorSchemeProvider>
     </MantineProvider>

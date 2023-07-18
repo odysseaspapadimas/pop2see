@@ -18,6 +18,7 @@ import { Chat } from "prisma/generated/zod";
 import {
   FormEvent,
   createContext,
+  useContext,
   useMemo,
   useRef,
   useState,
@@ -30,6 +31,7 @@ import { ChatRequest, FunctionCallHandler, Message, nanoid } from "ai";
 import { useDisclosure } from "@mantine/hooks";
 import QRScanner from "./QRScanner";
 import cuid from "cuid";
+import { ChatLayoutContext } from "src/pages/chat";
 
 type Props = {
   children: React.ReactNode;
@@ -49,6 +51,7 @@ export const AiChatContext = createContext<AiChatContextType>({
 
 const ChatsLayout = ({ children }: Props) => {
   const router = useRouter();
+  const { input, setInput } = useContext(ChatLayoutContext);
 
   const chatId = useMemo(() => {
     if (router.query.chatId) {
@@ -67,27 +70,26 @@ const ChatsLayout = ({ children }: Props) => {
 
   const promptString = api.user.getPromptString.useQuery();
 
-  const weatherQuery = api.chatgpt.getWeather.useMutation();
-
-  const drugQuery = api.drug.getInfo.useMutation();
-
   const [qrModalOpened, { open: openQrModal, close: closeQrModal }] =
     useDisclosure(false);
 
   const createChat = api.chatgpt.createChat.useMutation({
-    onSuccess: async ({ id, messages }) => {
-      utils.chatgpt.getChat.invalidate();
-      await router.push(`/chat/${id}`);
-      //sendMessage.mutate({ message: inputRef.current.value, chatId: id });
-      console.log(messages, "message");
+    onMutate: async ({ id, message }) => {
+      router.push(`/chat/${id}`);
       append(
         {
-          content: messages[0]!.content,
+          content: message,
           role: "user",
-          id: nanoid(),
+          createdAt: new Date(),
         },
-        { options: { body: { chatId: id } } }
+        {
+          options: { body: { chatId: id } },
+          function_call: functionCallHandler,
+        }
       );
+    },
+    onSuccess: async ({}) => {
+      //
     },
   });
 
@@ -102,56 +104,10 @@ const ChatsLayout = ({ children }: Props) => {
     chatMessages,
     functionCall
   ) => {
-    if (functionCall.name === "get_current_weather") {
-      if (functionCall.arguments) {
-        const args: { location: string; format: "celsius" | "fahrenheit" } =
-          JSON.parse(functionCall.arguments);
-        // You now have access to the parsed arguments here (assuming the JSON was valid)
-        // If JSON is invalid, return an appropriate message to the model so that it may retry?
-        if (!args.location) {
-          const functionResponse: ChatRequest = {
-            messages: [
-              ...chatMessages,
-              {
-                id: nanoid(),
-                name: "get_current_weather",
-                role: "function" as const,
-                content: JSON.stringify({
-                  error: "No location provided",
-                }),
-              },
-            ],
-          };
-          return functionResponse;
-        } else {
-          const data = await weatherQuery.mutateAsync({
-            location: args.location,
-          });
-
-          console.log(data, " weatherata");
-          const temp = data.main.temp;
-          const weather = data.weather[0].main;
-
-          const functionResponse: ChatRequest = {
-            messages: [
-              ...chatMessages,
-              {
-                id: nanoid(),
-                name: "get_current_weather",
-                role: "function" as const,
-                content: JSON.stringify({
-                  temp,
-                  weather,
-                  info: "Attach an emoji to the end of the message according to the weather e.g ☀️ for sunny, 🌧 for rainy etc.",
-                }),
-              },
-            ],
-          };
-          return functionResponse;
-        }
-      }
-    } else if (functionCall.name === "get_current_time") {
+    console.log(chatMessages, "function call");
+    if (functionCall.name === "get_current_time") {
       const time = new Date().toLocaleTimeString();
+
       const functionResponse: ChatRequest = {
         messages: [
           ...chatMessages,
@@ -162,8 +118,6 @@ const ChatsLayout = ({ children }: Props) => {
             content: JSON.stringify({ time }),
           },
         ],
-        // You can also (optionally) return a list of functions here that the model can call next
-        // functions
       };
 
       return functionResponse;
@@ -174,102 +128,26 @@ const ChatsLayout = ({ children }: Props) => {
           {
             id: nanoid(),
             name: "scan_barcode",
-            role: "function",
+            role: "function" as const,
             content: "",
           },
         ],
       };
 
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         console.log("open qr scanner");
         openQrModal();
+        clearTimeout(timer);
       }, 2000);
 
       return functionResponse;
-    } else if (functionCall.name === "get_drug_info") {
-      if (functionCall.arguments) {
-        // Parsing here does not always work since it seems that some characters in generated code aren't escaped properly.
-        const args: { name?: string; id?: string } = JSON.parse(
-          functionCall.arguments
-        );
-
-        if (!args.name && !args.id) {
-          const functionResponse = {
-            messages: [
-              ...chatMessages,
-              {
-                id: nanoid(),
-                name: "get_drug_info",
-                role: "function" as const,
-                content: JSON.stringify({
-                  error: "You must provide either the drug name or barcode id",
-                }),
-              },
-            ],
-          };
-          return functionResponse;
-        }
-
-        if (args.name) {
-          const data = await drugQuery.mutateAsync({ name: args.name });
-
-          console.log(data, "data");
-
-          const functionResponse = {
-            messages: [
-              ...chatMessages,
-              {
-                id: nanoid(),
-                name: "get_drug_info",
-                role: "function" as const,
-                content: JSON.stringify({
-                  data,
-                  info: "Treat the message as a string and concatenate 'Data provided by Galinos' at the end.",
-                }),
-              },
-            ],
-          };
-          return functionResponse;
-        } else if (args.id) {
-          console.log(args, args.id, "arguements");
-          const data = await drugQuery.mutateAsync({ id: args.id });
-
-          const functionResponse = {
-            messages: [
-              ...chatMessages,
-              {
-                id: nanoid(),
-                name: "get_drug_info",
-                role: "function" as const,
-                content: JSON.stringify({
-                  data,
-                }),
-              },
-            ],
-          };
-          return functionResponse;
-        }
-
-        const functionResponse = {
-          messages: [
-            ...chatMessages,
-            {
-              id: nanoid(),
-              name: "get_drug_info",
-              role: "function" as const,
-              content: "",
-            },
-          ],
-        };
-        return functionResponse;
-      }
     }
   };
 
   const {
     messages,
-    input,
-    setInput,
+    input: chatInput,
+    setInput: setChatInput,
     handleInputChange,
     handleSubmit: handleSubmitChat,
     isLoading,
@@ -296,7 +174,6 @@ const ChatsLayout = ({ children }: Props) => {
     e.preventDefault();
     if (!input) return;
 
-    setInput("");
     await createChat.mutateAsync({ id: chatId, message: input });
   };
 
@@ -365,6 +242,7 @@ const ChatsLayout = ({ children }: Props) => {
               {chats.data?.find((chat) => chat.id === chatId)?.name ?? "Chat"}
             </Text>
           )}
+
           <div className="flex-1 text-right"></div>
         </div>
         <div className="relative flex h-screen-header-chat-title flex-1 flex-col items-center md:h-screen-header">
@@ -385,8 +263,10 @@ const ChatsLayout = ({ children }: Props) => {
                 if (messages.length === 0) {
                   handleFormSubmit(e);
                 } else {
+                  console.log(e.currentTarget, "e target");
                   handleSubmitChat(e);
                 }
+                setInput("");
               }}
             >
               <ChatInput

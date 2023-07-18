@@ -50,15 +50,15 @@ export const authOptions: NextAuthOptions = {
         },
       };
     },
-    signIn: async ({ user: { email } }) => {
-      const emails = process.env.AUTHORIZED_EMAILS!.split(",");
-      const authorized = emails.includes(email!);
-      if (authorized) {
-        return true;
-      } else {
-        return "/signin?unauthorized";
-      }
-    },
+    // signIn: async ({ user: { email } }) => {
+    //   const emails = process.env.AUTHORIZED_EMAILS!.split(",");
+    //   const authorized = emails.includes(email!);
+    //   if (authorized) {
+    //     return true;
+    //   } else {
+    //     return "/signin?unauthorized";
+    //   }
+    // },
     redirect: async ({ url, baseUrl }) => {
       if (url.includes("signin")) {
         return baseUrl;

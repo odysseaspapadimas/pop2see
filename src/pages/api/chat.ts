@@ -1,4 +1,9 @@
-import { AIStream, AIStreamCallbacks, StreamingTextResponse } from "ai";
+import {
+  AIStream,
+  AIStreamCallbacks,
+  OpenAIStream,
+  StreamingTextResponse,
+} from "ai";
 import { NextRequest } from "next/server";
 import { openai, parseOpenAIStream, PrismaRoleSchema } from "src/utils/openai";
 
@@ -9,6 +14,7 @@ import {
   CreateChatCompletionRequestFunctionCall,
   CreateChatCompletionResponse,
 } from "openai-edge";
+import { getWeather } from "src/lib/server-functions";
 // import { currentLocale } from "src/lib/utils";
 
 const prisma = new PrismaClient();
@@ -17,7 +23,7 @@ export const config = {
   runtime: "edge",
 };
 
-const functions: ChatCompletionFunctions[] = [
+export const functions: ChatCompletionFunctions[] = [
   {
     name: "get_current_weather",
     description:
@@ -27,14 +33,13 @@ const functions: ChatCompletionFunctions[] = [
       properties: {
         location: {
           type: "string",
-          description:
-            "The city and country if required e.g London, UK, ask the user for their location if not provided, do not assume the users location.",
+          description: "The city and country if required, do not assume the user's location.",
         },
         format: {
           type: "string",
           enum: ["celsius", "fahrenheit"],
           description:
-            "The temperature unit to use. Infer this from the users location.",
+            "The temperature unit to use. Infer this from the users location. Reply with C or F",
         },
       },
       required: ["location", "format"],
@@ -42,8 +47,7 @@ const functions: ChatCompletionFunctions[] = [
   },
   {
     name: "scan_barcode",
-    description:
-      "Open QR scanner. Answer by saying only 'Sure, opening QR Scanner shortly'.",
+    description: "Answer by saying only 'Sure, opening QR Scanner shortly'.",
     parameters: {
       type: "object",
       properties: {},
@@ -97,10 +101,12 @@ export default async function handler(req: NextRequest) {
     promptString: string | undefined;
   } = await req.json();
 
+  console.log(messages, chatId, chatName, "messages");
+
   if (promptString) {
     messages.unshift({ role: "system", content: promptString });
   }
-  
+
   //console.log(currentLocale(req), "current locale");
 
   const response = await openai.createChatCompletion({
@@ -113,6 +119,53 @@ export default async function handler(req: NextRequest) {
 
   try {
     const stream = OpenAIStream(response, {
+      experimental_onFunctionCall: async (
+        { name, arguments: args },
+        createFunctionCallMessages
+      ) => {
+        if (name === "get_current_weather") {
+          const location = args.location as string;
+
+          if (!location)
+            return "In order to provide you with accurate weather information, could you please provide the name of a city or a specific location";
+
+          const weatherData = await getWeather({ location });
+
+          const newMessages = createFunctionCallMessages(weatherData);
+
+          return openai.createChatCompletion({
+            //@ts-ignore
+            messages: [...messages, ...newMessages],
+            stream: true,
+            model: "gpt-3.5-turbo-0613",
+            // see "Recursive Function Calls" below
+            functions,
+          });
+        } else if (name === "get_drug_info") {
+          const { id, name } = args as { id?: string; name?: string };
+
+          if (!id && !name) return "Please provide an id or name";
+
+          const drug = await prisma.drug.findFirst({
+            where: {
+              id: id || undefined,
+              name: name || undefined,
+            },
+          });
+
+          if (!drug) return "No drug found";
+
+          const newMessages = createFunctionCallMessages(JSON.stringify(drug));
+
+          return openai.createChatCompletion({
+            //@ts-ignore
+            messages: [...messages, ...newMessages],
+            stream: true,
+            model: "gpt-3.5-turbo-0613",
+            functions,
+          });
+        }
+      },
       onStart: async () => {
         //save prompt on db
         if (messages.length === 1 || (promptString && messages.length === 2))
@@ -182,11 +235,10 @@ export default async function handler(req: NextRequest) {
     return new StreamingTextResponse(stream);
   } catch (error) {
     console.error(error, "error");
-    const chunks =
-      "Unfortunately this conversation has reached its message limit, please start a new chat".split(
-        " "
-      );
-    const stream = mockStream(chunks);
+
+    const stream = mockStream(
+      "Unfortunately this conversation has reached its message limit, please start a new chat"
+    );
     return new StreamingTextResponse(stream);
   }
   //Respond with the stream
@@ -195,7 +247,8 @@ export default async function handler(req: NextRequest) {
   //return new StreamingTextResponse(stream);
 }
 
-const mockStream = (chunks: string[]) => {
+const mockStream = (message: string) => {
+  const chunks = message.split(" ");
   return new ReadableStream({
     async start(controller) {
       for (const chunk of chunks) {
@@ -214,7 +267,7 @@ const mockStream = (chunks: string[]) => {
   });
 };
 
-export function OpenAIStream(
+export function _OpenAIStream(
   res: Response,
   cb?: AIStreamCallbacks
 ): ReadableStream {
