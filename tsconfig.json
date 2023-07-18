@@ -29,5 +29,5 @@
     "**/*.cjs",
     "**/*.mjs"
   ],
-  "exclude": ["node_modules", "src/components/retired"]
+  "exclude": ["node_modules", "src/components/retired", "prisma/generated/zod"]
 }
