@@ -149,7 +149,7 @@ export default async function handler(req: NextRequest) {
           const drug = await prisma.drug.findFirst({
             where: {
               id: id || undefined,
-              name: name || undefined,
+              name: name?.toUpperCase() || undefined,
             },
           });
 
