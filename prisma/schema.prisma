@@ -3,12 +3,12 @@
 
 generator client {
     provider        = "prisma-client-js"
-    previewFeatures = ["jsonProtocol"]
 }
 
-generator zod {
-    provider = "zod-prisma-types"
-}
+//temporarily comment out until the package is updated to prisma 5.0
+// generator zod {
+//     provider = "zod-prisma-types"
+// }
 
 datasource db {
     provider  = "cockroachdb"

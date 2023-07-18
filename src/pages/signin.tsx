@@ -1,13 +1,13 @@
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import nextI18nConfig from "../../next-i18next.config.mjs";
-import { NextPageWithAuth } from "./_app";
+import { NextPageWithAuthAndLayout } from "./_app";
 import { Card, Container, Text, Title } from "@mantine/core";
 import Image from "next/image";
 import SigninWithGoogle from "src/components/ui/SigninWithGoogle";
 import { useRouter } from "next/router";
 import Head from "next/head";
 
-const SignInPage: NextPageWithAuth = () => {
+const SignInPage: NextPageWithAuthAndLayout = () => {
   const router = useRouter();
 
   return (
