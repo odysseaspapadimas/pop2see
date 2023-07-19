@@ -32,6 +32,7 @@ import { useDisclosure } from "@mantine/hooks";
 import QRScanner from "./QRScanner";
 import cuid from "cuid";
 import { ChatLayoutContext } from "src/pages/chat";
+import Vision from "./Vision";
 
 type Props = {
   children: React.ReactNode;
@@ -73,6 +74,9 @@ const ChatsLayout = ({ children }: Props) => {
   const [qrModalOpened, { open: openQrModal, close: closeQrModal }] =
     useDisclosure(false);
 
+  const [visionOpened, { open: openVision, close: closeVision }] =
+    useDisclosure(false);
+
   const createChat = api.chatgpt.createChat.useMutation({
     onMutate: async ({ id, message }) => {
       router.push(`/chat/${id}`);
@@ -90,6 +94,7 @@ const ChatsLayout = ({ children }: Props) => {
     },
     onSuccess: async ({}) => {
       //
+      utils.chatgpt.getChats.invalidate();
     },
   });
 
@@ -141,13 +146,33 @@ const ChatsLayout = ({ children }: Props) => {
       }, 2000);
 
       return functionResponse;
+    } else if (functionCall.name === "get_drug_expiration_date") {
+      const functionResponse: ChatRequest = {
+        messages: [
+          ...chatMessages,
+          {
+            id: nanoid(),
+            name: "get_drug_expiration_date",
+            role: "function" as const,
+            content: "",
+          },
+        ],
+      };
+
+      const timer = setTimeout(() => {
+        console.log("open vision");
+        openVision();
+        clearTimeout(timer);
+      }, 2000);
+
+      return functionResponse;
     }
   };
 
   const {
     messages,
-    input: chatInput,
-    setInput: setChatInput,
+    // input: chatInput,
+    // setInput: setChatInput,
     handleInputChange,
     handleSubmit: handleSubmitChat,
     isLoading,
@@ -282,6 +307,8 @@ const ChatsLayout = ({ children }: Props) => {
       </Container>
 
       <QRScanner opened={qrModalOpened} close={closeQrModal} append={append} />
+
+      <Vision opened={visionOpened} close={closeVision} append={append} />
     </div>
   );
 };

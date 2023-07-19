@@ -7,7 +7,7 @@ import { pollyTts } from "src/utils/polly";
 import Head from "next/head";
 import { useTranslation } from "next-i18next";
 
-function isUrl(string: string) {
+export function isUrl(string: string) {
   let url;
 
   try {

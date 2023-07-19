@@ -1,12 +1,13 @@
 import { Center, Loader, ScrollArea } from "@mantine/core";
 import { useRouter } from "next/router";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useMemo, useRef } from "react";
 import { api } from "src/utils/api";
 import { AiChatContext } from "./ChatsLayout";
 import ChatMessage from "./ChatMessage";
 import { useSession } from "next-auth/react";
 import Head from "next/head";
 import { useOs } from "@mantine/hooks";
+import { Message } from "ai";
 
 const ChatMessages = () => {
   const { data: session } = useSession();
@@ -33,6 +34,16 @@ const ChatMessages = () => {
     scrollToBottom({ behavior: "auto" });
   }, [isLoadingResponse, chat.isFetched, viewportRef, messages]);
 
+  //temporary fix because function calls put the user message twice
+  const filteredMessages = useMemo(() => {
+    return messages.reduce((acc: Message[], currentMessage: Message, index: number) => {
+      if (index > 0 && currentMessage.role === messages[index - 1]?.role && currentMessage.role === "user") {
+        return acc;
+      }
+      return [...acc, currentMessage];
+    }, []);
+  }, [messages]);
+
   return (
     <>
       <Head>
@@ -49,7 +60,7 @@ const ChatMessages = () => {
           style={{ marginBottom: 100 }}
           className="w-full"
         >
-          {messages?.map(
+          {filteredMessages?.map(
             (message) =>
               message.role !== "function" &&
               !(!message.content && message.function_call) && (

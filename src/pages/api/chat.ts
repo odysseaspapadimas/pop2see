@@ -33,7 +33,8 @@ export const functions: ChatCompletionFunctions[] = [
       properties: {
         location: {
           type: "string",
-          description: "The city and country if required, do not assume the user's location.",
+          description:
+            "The city and country if required, do not assume the user's location.",
         },
         format: {
           type: "string",
@@ -48,6 +49,15 @@ export const functions: ChatCompletionFunctions[] = [
   {
     name: "scan_barcode",
     description: "Answer by saying only 'Sure, opening QR Scanner shortly'.",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
+    name: "get_drug_expiration_date",
+    description:
+      "Reply with 'Sure, opening camera, please scan the side package'",
     parameters: {
       type: "object",
       properties: {},
@@ -126,8 +136,18 @@ export default async function handler(req: NextRequest) {
         if (name === "get_current_weather") {
           const location = args.location as string;
 
-          if (!location)
-            return "In order to provide you with accurate weather information, could you please provide the name of a city or a specific location";
+          if (!location) {
+            const newMessages = createFunctionCallMessages(
+              "In order to provide you with accurate weather information, could you please provide the name of a city or a specific location"
+            );
+            return openai.createChatCompletion({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: "gpt-3.5-turbo-0613",
+              functions,
+            });
+          }
 
           const weatherData = await getWeather({ location });
 
@@ -138,13 +158,23 @@ export default async function handler(req: NextRequest) {
             messages: [...messages, ...newMessages],
             stream: true,
             model: "gpt-3.5-turbo-0613",
-            // see "Recursive Function Calls" below
             functions,
           });
         } else if (name === "get_drug_info") {
           const { id, name } = args as { id?: string; name?: string };
 
-          if (!id && !name) return "Please provide an id or name";
+          if (!id && !name) {
+            const newMessages = createFunctionCallMessages(
+              "Please provide either a drug id or name"
+            );
+            return openai.createChatCompletion({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: "gpt-3.5-turbo-0613",
+              functions,
+            });
+          }
 
           const drug = await prisma.drug.findFirst({
             where: {
@@ -153,7 +183,16 @@ export default async function handler(req: NextRequest) {
             },
           });
 
-          if (!drug) return "No drug found";
+          if (!drug) {
+            const newMessages = createFunctionCallMessages("No drug found");
+            return openai.createChatCompletion({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: "gpt-3.5-turbo-0613",
+              functions,
+            });
+          }
 
           const newMessages = createFunctionCallMessages(JSON.stringify(drug));
 

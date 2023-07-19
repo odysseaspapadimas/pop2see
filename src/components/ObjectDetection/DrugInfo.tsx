@@ -1,6 +1,7 @@
 import Webcam from "react-webcam";
 import DrugInfoDrawer from "./DrugInfoDrawer";
 import { RefObject, useRef, useState } from "react";
+import getText from "src/utils/getText";
 
 type Props = {
   videoCanvasRef: RefObject<HTMLCanvasElement>;
@@ -11,36 +12,7 @@ const DrugInfo = ({ videoCanvasRef, webcamRef }: Props) => {
   const [expDate, setExpDate] = useState("");
   const runningRef = useRef(false);
 
-  const getText = async (imageData: string) => {
-    const res = await fetch(
-      "https://vision.googleapis.com/v1/images:annotate",
-      {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": process.env.NEXT_PUBLIC_VISION_API_KEY!,
-          "Content-Type": "application/json; charset=utf-8",
-        },
-        body: JSON.stringify({
-          requests: [
-            {
-              image: {
-                content: imageData,
-              },
-              features: [
-                {
-                  type: "TEXT_DETECTION",
-                },
-              ],
-            },
-          ],
-        }),
-      }
-    );
-
-    const data = await res.json();
-    console.log(data, "data");
-    return data;
-  };
+ 
 
   const vision = async () => {
     if (runningRef.current) {

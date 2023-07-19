@@ -24,7 +24,7 @@ export const getWeather = async ({ location }: { location: string }) => {
   );
 
   const weatherData = await weatherResult.json();
-console.log(weatherData, "weatherData")
+
   return {
     temp: weatherData.main.temp,
     weather: weatherData.weather[0].main,
