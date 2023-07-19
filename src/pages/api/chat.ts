@@ -94,6 +94,34 @@ export const functions: ChatCompletionFunctions[] = [
       required_or: ["id", "name"],
     },
   },
+  {
+    name: "get_hospital_info",
+    description: "Get hospital information based on name",
+    parameters: {
+      type: "object",
+      properties: {
+        name: {
+          type: "string",
+          description: "The name of the hospital, infer the hospital from this list: [\"ΠΓΝΠ\"]",
+        },
+      },
+      required: ["name"],
+    },
+  },
+  {
+    name: "call_number",
+    description: "Call a number",
+    parameters: {
+      type: "object",
+      properties: {
+        number: {
+          type: "string",
+          description: "The number to call",
+        },
+      },
+      required: ["number"],
+    },
+  },
 ];
 
 export default async function handler(req: NextRequest) {
@@ -195,6 +223,53 @@ export default async function handler(req: NextRequest) {
           }
 
           const newMessages = createFunctionCallMessages(JSON.stringify(drug));
+
+          return openai.createChatCompletion({
+            //@ts-ignore
+            messages: [...messages, ...newMessages],
+            stream: true,
+            model: "gpt-3.5-turbo-0613",
+            functions,
+          });
+        } else if (name === "get_hospital_info") {
+          const { name } = args as { name?: string };
+
+          if (!name) {
+            const newMessages = createFunctionCallMessages(
+              "Please provide a hospital name"
+            );
+            return openai.createChatCompletion({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: "gpt-3.5-turbo-0613",
+              functions,
+            });
+          }
+
+          const hospital = await prisma.hospital.findFirst({
+            where: {
+              name: name.toUpperCase(),
+            },
+            include: {
+              clinics: true,
+            },
+          });
+
+          if (!hospital) {
+            const newMessages = createFunctionCallMessages("No hospital found");
+            return openai.createChatCompletion({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: "gpt-3.5-turbo-0613",
+              functions,
+            });
+          }
+
+          const newMessages = createFunctionCallMessages(
+            JSON.stringify(hospital)
+          );
 
           return openai.createChatCompletion({
             //@ts-ignore

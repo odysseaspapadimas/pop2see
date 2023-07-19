@@ -166,6 +166,27 @@ const ChatsLayout = ({ children }: Props) => {
       }, 2000);
 
       return functionResponse;
+    } else if (functionCall.name === "call_number") {
+      if (functionCall.arguments) {
+        const args: { number: string } = JSON.parse(functionCall.arguments);
+        const functionResponse: ChatRequest = {
+          messages: [
+            ...chatMessages,
+            {
+              id: nanoid(),
+              name: "call_number",
+              role: "function" as const,
+              content: "",
+            },
+          ],
+        };
+
+        setTimeout(() => {
+          open(`tel:${args.number}`);
+        }, 3000);
+
+        return functionResponse;
+      }
     }
   };
 
