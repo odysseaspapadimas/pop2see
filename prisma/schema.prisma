@@ -2,7 +2,7 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-    provider        = "prisma-client-js"
+    provider = "prisma-client-js"
 }
 
 //temporarily comment out until the package is updated to prisma 5.0
@@ -98,6 +98,31 @@ model Drug {
     indications   String?
     dosage        String?
     route         String?
+}
+
+model Hospital {
+    id        String   @id @default(cuid())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    name String
+    city String
+
+    clinics Clinic[]
+}
+
+model Clinic {
+    id        String   @id @default(cuid())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    name      String?
+    location  String?
+    info      String?
+    telephone String?
+
+    hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+    hospitalId String
 }
 
 enum Role {
