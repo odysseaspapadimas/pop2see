@@ -41,7 +41,7 @@ const QRScanner = ({ opened, close, append }: Props) => {
         setSentResult(true);
         close();
 
-        console.log('run append')
+        console.log("run append");
         await append({
           role: "user",
           content: `Drug ID: ${result}`,
@@ -61,14 +61,22 @@ const QRScanner = ({ opened, close, append }: Props) => {
   });
 
   return (
-    <Modal opened={opened} onClose={close}>
-      <QrScanner
-        onDecode={async (result) => {
-          if (sentResult) return;
-          setResult(result);
-        }}
-        onError={console.error}
-      />
+    <Modal
+      opened={opened}
+      onClose={close}
+      closeButtonProps={{ "aria-label": "Close scanner" }}
+    >
+      <div aria-label="camera view">
+        <div aria-hidden="true">
+          <QrScanner
+            onDecode={async (result) => {
+              if (sentResult) return;
+              setResult(result);
+            }}
+            onError={console.error}
+          />
+        </div>
+      </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-center">
         {isUrl(result) ? (
