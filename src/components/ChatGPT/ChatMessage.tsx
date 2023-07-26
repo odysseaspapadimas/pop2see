@@ -1,6 +1,10 @@
-import { ActionIcon, useMantineTheme } from "@mantine/core";
+import { ActionIcon, Group, useMantineTheme } from "@mantine/core";
 import { Prism } from "@mantine/prism";
-import { IconPlayerStopFilled, IconVolume } from "@tabler/icons-react";
+import {
+  IconFileTypePdf,
+  IconPlayerStopFilled,
+  IconVolume,
+} from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
 import Image from "next/image";
@@ -13,6 +17,13 @@ type Props = {
   imageSrc: string;
   isLoadingResponse: boolean;
   showBraille: boolean;
+  // file:
+  //   | {
+  //       content: string;
+  //       name: string;
+  //       messageId: string;
+  //     }
+  //   | undefined;
 };
 
 const ChatMessage = ({
@@ -20,6 +31,7 @@ const ChatMessage = ({
   imageSrc,
   isLoadingResponse,
   showBraille,
+  // file,
 }: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [audioPaused, setAudioPaused] = useState(true);
@@ -124,7 +136,11 @@ const ChatMessage = ({
               </div>
               {message.content.split("```").map((text, index) =>
                 index % 2 === 0 ? (
-                  <p className="whitespace-pre-line" key={index}>
+                  <p
+                    className="whitespace-pre-line"
+                    key={index}
+                    aria-live="polite"
+                  >
                     {text}
                   </p>
                 ) : (
@@ -142,6 +158,15 @@ const ChatMessage = ({
           ) : (
             getRenderedMessage(message)
           )}
+          {/* {file && (
+            <Group
+              className="w-fit rounded-md bg-neutral-700 px-2 py-1 "
+              position="center"
+            >
+              <span>{file.name}</span>
+              <IconFileTypePdf color="#F63F35" />
+            </Group>
+          )} */}
         </div>
       </div>
     </div>

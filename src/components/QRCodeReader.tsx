@@ -60,7 +60,10 @@ const QRCodeReader = () => {
 
         <div className="mt-4 flex flex-wrap items-center justify-center">
           {isUrl(data) ? (
-            <span className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
+            <span
+              className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold"
+              aria-live="polite"
+            >
               {t("qr.link")}:{" "}
               <a
                 href={data}
@@ -72,7 +75,10 @@ const QRCodeReader = () => {
               </a>
             </span>
           ) : (
-            <p className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
+            <p
+              className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold"
+              aria-live="polite"
+            >
               {t("qr.text")}: {data}
             </p>
           )}

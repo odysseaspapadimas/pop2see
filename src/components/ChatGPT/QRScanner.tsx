@@ -80,7 +80,10 @@ const QRScanner = ({ opened, close, append }: Props) => {
 
       <div className="mt-4 flex flex-wrap items-center justify-center">
         {isUrl(result) ? (
-          <span className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
+          <span
+            aria-live="polite"
+            className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold"
+          >
             {t("qr.link")}:{" "}
             <a
               href={result}
@@ -92,7 +95,10 @@ const QRScanner = ({ opened, close, append }: Props) => {
             </a>
           </span>
         ) : (
-          <p className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold">
+          <p
+            aria-live="polite"
+            className="whitespace-pre-line break-all p-2 text-center text-2xl font-semibold"
+          >
             {t("qr.text")}: {result}
           </p>
         )}
