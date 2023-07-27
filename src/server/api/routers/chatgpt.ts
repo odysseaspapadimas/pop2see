@@ -130,7 +130,11 @@ export const chatgptRouter = createTRPCRouter({
           id: input.chatId,
         },
         include: {
-          messages: true,
+          messages: {
+            orderBy: {
+              createdAt: "asc",
+            },
+          },
         },
       });
 
@@ -138,14 +142,18 @@ export const chatgptRouter = createTRPCRouter({
     }),
 
   createChat: protectedProcedure
-    .input(z.object({ id: z.string(), message: z.string() }))
+    .input(
+      z.object({ id: z.string(), message: z.string(), messageId: z.string() })
+    )
     .mutation(async ({ ctx, input }) => {
       const chat = await ctx.prisma.chat.create({
         data: {
           id: input.id,
           userId: ctx.session.user.id,
           messages: {
-            create: [{ content: input.message, role: "USER" }],
+            create: [
+              { id: input.messageId, content: input.message, role: "USER" },
+            ],
           },
         },
         include: {

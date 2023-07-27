@@ -1,4 +1,4 @@
-import { Checkbox, Menu, Overlay, Textarea } from "@mantine/core";
+import { Button, Checkbox, Menu, Overlay, Textarea } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
 import { IconSend } from "@tabler/icons-react";
 import { PromptOptionsSchema } from "prisma/generated/zod";
@@ -10,6 +10,7 @@ import AddFile from "./AddFile";
 import { useEffect, useRef, useState } from "react";
 import { IconFileText } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
+import { kv } from "@vercel/kv";
 
 type ChatInputProps = {
   isLoading: boolean;
@@ -17,6 +18,8 @@ type ChatInputProps = {
   setInput: React.Dispatch<React.SetStateAction<string>>;
   handleInputChange: (e: any) => void;
   formRef: React.RefObject<HTMLFormElement>;
+  file: File | null;
+  setFile: React.Dispatch<React.SetStateAction<File | null>>;
 };
 
 const ChatInput = ({
@@ -25,25 +28,11 @@ const ChatInput = ({
   setInput,
   handleInputChange,
   formRef,
+  file,
+  setFile,
 }: ChatInputProps) => {
   const { t } = useTranslation("common");
   const openRef = useRef<() => void>(null);
-  const [file, setFile] = useState<FileWithPath | null>(null);
-
-  useEffect(() => {
-    if (!file) return;
-
-    const fileReader = new FileReader();
-    let base64;
-    // Onload of file read the file content
-    fileReader.onload = function (fileLoadedEvent) {
-      base64 = fileLoadedEvent.target?.result;
-      // Print data in console
-      console.log(base64, "pdf");
-    };
-
-    fileReader.readAsDataURL(file);
-  }, [file]);
 
 
   return (
@@ -72,7 +61,7 @@ const ChatInput = ({
             <Overlay opacity={0.4} zIndex={1} />
           </div>
         </Dropzone.Accept>
-      </Dropzone>
+      </Dropzone> */}
       {file && (
         <div className="relative mb-2 flex w-fit space-x-2 rounded-md border bg-slate-800 p-2">
           <IconX
@@ -89,14 +78,14 @@ const ChatInput = ({
             </p>
           </div>
         </div>
-      )} */}
+      )}
       <Textarea
         disabled={isLoading}
         value={input}
         onChange={(e) => {
           setInput(e.currentTarget.value);
           handleInputChange(e);
-        } }
+        }}
         placeholder={t("chat.input.placeholder")}
         autoComplete="off"
         size="lg"
@@ -109,13 +98,9 @@ const ChatInput = ({
           }
         }}
         rightSection={
-          <TextAreaRightSection
-            setInput={setInput}
-            formRef={formRef}
-            openRef={openRef}
-          />
+          <TextAreaRightSection setInput={setInput} setFile={setFile} />
         }
-        rightSectionWidth={125}
+        rightSectionWidth={166}
       />
     </div>
   );
@@ -124,15 +109,10 @@ export default ChatInput;
 
 type RightSectionProps = {
   setInput: React.Dispatch<React.SetStateAction<string>>;
-  formRef: React.RefObject<HTMLFormElement>;
-  openRef: React.RefObject<() => void>;
+  setFile: React.Dispatch<React.SetStateAction<File | null>>;
 };
 
-const TextAreaRightSection = ({
-  setInput,
-  formRef,
-  openRef,
-}: RightSectionProps) => {
+const TextAreaRightSection = ({ setInput, setFile }: RightSectionProps) => {
   const utils = api.useContext();
 
   const getPromptOptions = api.user.getPromptOptions.useQuery();
@@ -156,17 +136,16 @@ const TextAreaRightSection = ({
 
   return (
     <div className="mx-4 flex items-center space-x-4">
-      {/* <AddFile openRef={openRef} /> */}
-
-      <RecordAudio setInput={setInput} />
+      <AddFile setFile={setFile} />
 
       <button aria-label={t("chat.input.placeholder")}>
         <IconSend className="cursor-pointer" />
       </button>
+      <RecordAudio setInput={setInput} />
 
       <Menu position="top-end" offset={24} withinPortal withArrow>
         <Menu.Target>
-          <button aria-label="chat options menu">
+          <button aria-label="chat options menu" type="button">
             <IconDotsVertical className="cursor-pointer" />
           </button>
         </Menu.Target>

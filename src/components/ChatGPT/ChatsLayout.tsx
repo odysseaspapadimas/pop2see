@@ -33,6 +33,7 @@ import QRScanner from "./QRScanner";
 import cuid from "cuid";
 import { ChatLayoutContext } from "src/pages/chat";
 import Vision from "./Vision";
+import { getBase64 } from "src/lib/utils";
 
 type Props = {
   children: React.ReactNode;
@@ -77,14 +78,27 @@ const ChatsLayout = ({ children }: Props) => {
   const [visionOpened, { open: openVision, close: closeVision }] =
     useDisclosure(false);
 
+  const [file, setFile] = useState<File | null>(null);
+
   const createChat = api.chatgpt.createChat.useMutation({
-    onMutate: async ({ id, message }) => {
+    onMutate: async ({ id, message, messageId }) => {
       router.push(`/chat/${id}`);
+
+      if (file) {
+        const base64File = await getBase64(file);
+        await kvSet.mutateAsync({
+          key: id,
+          value: base64File,
+          name: file.name,
+          messageId: messageId,
+        });
+      }
+
       append(
         {
+          id: messageId,
           content: message,
           role: "user",
-          createdAt: new Date(),
         },
         {
           options: { body: { chatId: id } },
@@ -109,7 +123,6 @@ const ChatsLayout = ({ children }: Props) => {
     chatMessages,
     functionCall
   ) => {
-    console.log(chatMessages, "function call");
     if (functionCall.name === "get_current_time") {
       const time = new Date().toLocaleTimeString();
 
@@ -181,6 +194,16 @@ const ChatsLayout = ({ children }: Props) => {
           ],
         };
 
+        //speech synthesis
+        const synth = window.speechSynthesis;
+        window.speechSynthesis.onvoiceschanged = () => {
+          console.log(synth.getVoices(), "voices");
+        };
+        const utterance = new SpeechSynthesisUtterance("Redirecting to phone");
+        synth.speak(utterance);
+
+        //open phone app
+
         setTimeout(() => {
           open(`tel:${args.number}`);
         }, 3000);
@@ -195,7 +218,7 @@ const ChatsLayout = ({ children }: Props) => {
     // input: chatInput,
     // setInput: setChatInput,
     handleInputChange,
-    handleSubmit: handleSubmitChat,
+    // handleSubmit: handleSubmitChat,
     isLoading,
     append,
   } = useChat({
@@ -210,17 +233,56 @@ const ChatsLayout = ({ children }: Props) => {
       chatName: chat.data?.name,
       promptString: promptString.data,
     },
+    onResponse: () => {
+      utils.kv.getAll.invalidate({ key: chatId });
+    },
     onFinish: () => {
       utils.chatgpt.getChats.invalidate();
     },
     experimental_onFunctionCall: functionCallHandler,
+    sendExtraMessageFields: true,
   });
+
+  const kvSet = api.kv.set.useMutation();
 
   const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!input) return;
+    const nanoId = nanoid();
+    await createChat.mutateAsync({
+      id: chatId,
+      message: input,
+      messageId: nanoId,
+    });
+  };
 
-    await createChat.mutateAsync({ id: chatId, message: input });
+  const handleSubmitChat = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!input) return;
+
+    const nanoId = nanoid();
+
+    if (file) {
+      const base64File = await getBase64(file);
+      await kvSet.mutateAsync({
+        key: chatId,
+        value: base64File,
+        name: file.name,
+        messageId: nanoId,
+      });
+    }
+
+    append(
+      {
+        id: nanoId,
+        content: input,
+        role: "user",
+      },
+      {
+        options: { body: { chatId } },
+        function_call: functionCallHandler,
+      }
+    );
   };
 
   const handleDelete = async (chatId: string) => [
@@ -312,7 +374,9 @@ const ChatsLayout = ({ children }: Props) => {
                   console.log(e.currentTarget, "e target");
                   handleSubmitChat(e);
                 }
+
                 setInput("");
+                setFile(null);
               }}
             >
               <ChatInput
@@ -321,6 +385,8 @@ const ChatsLayout = ({ children }: Props) => {
                 setInput={setInput}
                 handleInputChange={handleInputChange}
                 formRef={formRef}
+                file={file}
+                setFile={setFile}
               />
             </form>
           </div>

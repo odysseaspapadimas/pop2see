@@ -87,7 +87,6 @@ const Header = () => {
                 position="bottom-end"
                 withArrow
                 classNames={{ item: "text-base" }}
-                closeOnItemClick={false}
               >
                 <Menu.Target>
                   <button>

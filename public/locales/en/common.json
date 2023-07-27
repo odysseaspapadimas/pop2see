@@ -9,25 +9,26 @@
     "qr": "QR Scanner",
     "detection": "Object Detection"
   },
-  
+
   "chat": {
     "new": "New Chat",
     "heading": "Select a chat, enter a message or try an example",
     "examples": "Examples",
     "input": {
       "placeholder": "Send a message",
-      "options" : {
+      "options": {
         "prompts_label": "Prompt Options",
         "brief": "Brief answers",
         "dyslexia": "Dyslexia-friendly answers",
         "distractability": "Distractability-friendly answers"
       }
-    }
+    },
+    "phone_redirect": "Redirecting to phone"
   },
 
   "qr": {
     "text": "Text",
-    "link" : "Link",
+    "link": "Link",
     "placeholder": "Scan something!"
   }
 }

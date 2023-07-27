@@ -1,12 +1,27 @@
 import { ActionIcon } from "@mantine/core";
 import { IconCirclePlus } from "@tabler/icons-react";
+import { useRef } from "react";
 
 type Props = {
-  openRef: React.RefObject<() => void>;
+  setFile: React.Dispatch<React.SetStateAction<File | null>>;
 };
-const AddFile = ({ openRef }: Props) => {
+const AddFile = ({ setFile }: Props) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   return (
-    <ActionIcon onClick={() => openRef.current && openRef.current()}>
+    <ActionIcon onClick={() => fileInputRef.current?.click()}>
+      <input
+        type="file"
+        ref={fileInputRef}
+        accept="application/pdf"
+        onChange={(e) => {
+          if (e.target.files && e.target.files[0]) {
+            setFile(e.target.files[0]);
+          } else {
+            console.log('weird...')
+          }
+        }}
+        className="hidden"
+      />
       <IconCirclePlus />
     </ActionIcon>
   );

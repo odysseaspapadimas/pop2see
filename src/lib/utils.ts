@@ -17,3 +17,16 @@ export function currentLocale(req: NextRequest): string {
   const locale = pathMatch && pathMatch[1];
   return locale && locale.length === 2 ? locale : "en";
 }
+
+export function getBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    // reader.onload = () => resolve(reader.result);
+    reader.onload = (event) => {
+      // console.log(reader.result);
+      resolve(reader.result as string);
+    };
+    reader.onerror = (error) => reject(error);
+  });
+}

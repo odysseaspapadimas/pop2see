@@ -1,6 +1,7 @@
 import {
   AIStream,
   AIStreamCallbacks,
+  Message,
   OpenAIStream,
   StreamingTextResponse,
 } from "ai";
@@ -10,11 +11,12 @@ import { openai, parseOpenAIStream, PrismaRoleSchema } from "src/utils/openai";
 import { PrismaClient } from "@prisma/client/edge";
 import {
   ChatCompletionFunctions,
-  CreateChatCompletionRequest,
+  ChatCompletionRequestMessage,
   CreateChatCompletionRequestFunctionCall,
   CreateChatCompletionResponse,
 } from "openai-edge";
 import { getWeather } from "src/lib/server-functions";
+import { kv } from "@vercel/kv";
 // import { currentLocale } from "src/lib/utils";
 
 const prisma = new PrismaClient();
@@ -102,7 +104,8 @@ export const functions: ChatCompletionFunctions[] = [
       properties: {
         name: {
           type: "string",
-          description: "The name of the hospital, infer the hospital from this list: [\"ΠΓΝΠ\"]",
+          description:
+            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ"]',
         },
       },
       required: ["name"],
@@ -126,24 +129,41 @@ export const functions: ChatCompletionFunctions[] = [
 
 export default async function handler(req: NextRequest) {
   const {
-    messages,
+    messages: extraMessages,
     function_call,
     chatId,
     chatName,
     promptString,
   }: {
-    messages: CreateChatCompletionRequest["messages"] & { file?: string }[];
+    messages: Message[];
     function_call: CreateChatCompletionRequestFunctionCall;
     chatId: string;
     chatName: string;
     promptString: string | undefined;
   } = await req.json();
 
-  console.log(messages, chatId, chatName, "messages");
+  const messages: ChatCompletionRequestMessage[] = extraMessages.map(
+    ({ content, role, name }) => ({ content, role, name })
+  );
+
+  const kvRes: { name: string; content: string; messageId: string }[] | null =
+    await kv.lrange(chatId, 0, -1);
+  console.log(kvRes, "kvres");
+
+  if (kvRes.length > 0) {
+    messages.unshift({
+      role: "system",
+      content: `You have the capability of reading PDF files. This is a list of the current available PDFs provided to you: ${kvRes.map(
+        (item) => `Name: ${item.name}, Content: ${item.content.trim()}}, `
+      )}`,
+    });
+  }
 
   if (promptString) {
     messages.unshift({ role: "system", content: promptString });
   }
+
+  console.log(messages, "messages");
 
   //console.log(currentLocale(req), "current locale");
 
@@ -282,16 +302,20 @@ export default async function handler(req: NextRequest) {
       },
       onStart: async () => {
         //save prompt on db
-        if (messages.length === 1 || (promptString && messages.length === 2))
+        if (
+          extraMessages.length === 1 ||
+          (promptString && extraMessages.length === 2)
+        )
           return;
 
-        const message = messages.at(-1)!;
+        const message = extraMessages.at(-1)!;
 
         console.log(message.content, message.role, "onStart");
         if (message.role === "function" || !message.content) return;
 
         await prisma.message.create({
           data: {
+            id: message.id,
             content: message.content,
             role: PrismaRoleSchema(message.role),
             chatId,

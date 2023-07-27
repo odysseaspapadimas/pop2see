@@ -17,13 +17,13 @@ type Props = {
   imageSrc: string;
   isLoadingResponse: boolean;
   showBraille: boolean;
-  // file:
-  //   | {
-  //       content: string;
-  //       name: string;
-  //       messageId: string;
-  //     }
-  //   | undefined;
+  file:
+    | {
+        content: string;
+        name: string;
+        messageId: string;
+      }
+    | undefined;
 };
 
 const ChatMessage = ({
@@ -31,7 +31,7 @@ const ChatMessage = ({
   imageSrc,
   isLoadingResponse,
   showBraille,
-  // file,
+  file,
 }: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [audioPaused, setAudioPaused] = useState(true);
@@ -158,7 +158,7 @@ const ChatMessage = ({
           ) : (
             getRenderedMessage(message)
           )}
-          {/* {file && (
+          {file && (
             <Group
               className="w-fit rounded-md bg-neutral-700 px-2 py-1 "
               position="center"
@@ -166,7 +166,7 @@ const ChatMessage = ({
               <span>{file.name}</span>
               <IconFileTypePdf color="#F63F35" />
             </Group>
-          )} */}
+          )}
         </div>
       </div>
     </div>
