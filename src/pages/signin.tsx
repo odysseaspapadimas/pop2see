@@ -16,8 +16,9 @@ const SignInPage: NextPageWithAuthAndLayout = () => {
         <title>Sign In</title>
       </Head>
       <Container className="relative flex h-screen-header justify-center">
-        <div className="absolute top-[20%]">
+        <main className="absolute top-[20%]">
           <Card
+            id="main-content"
             shadow="md"
             radius="md"
             py={64}
@@ -45,7 +46,7 @@ const SignInPage: NextPageWithAuthAndLayout = () => {
               </Text>
             )}
           </Card>
-        </div>
+        </main>
       </Container>
     </>
   );

@@ -94,6 +94,7 @@ const Header = () => {
                       src={session?.user?.image}
                       alt="User Image"
                       className="rounded-sm"
+                      role="presentation"
                     />
                   </button>
                 </Menu.Target>
