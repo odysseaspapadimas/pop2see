@@ -34,7 +34,6 @@ const ChatInput = ({
   const { t } = useTranslation("common");
   const openRef = useRef<() => void>(null);
 
-
   return (
     <div className="">
       {/* <Dropzone
@@ -136,12 +135,13 @@ const TextAreaRightSection = ({ setInput, setFile }: RightSectionProps) => {
 
   return (
     <div className="mx-4 flex items-center space-x-4">
-      <AddFile setFile={setFile} />
-
       <button aria-label={t("chat.input.placeholder")}>
         <IconSend className="cursor-pointer" />
       </button>
+
       <RecordAudio setInput={setInput} />
+
+      <AddFile setFile={setFile} />
 
       <Menu position="top-end" offset={24} withinPortal withArrow>
         <Menu.Target>
