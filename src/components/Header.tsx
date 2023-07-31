@@ -101,7 +101,7 @@ const Header = () => {
                 <Menu.Dropdown className="-translate-x-[8px]">
                   <>
                     {(process.env.NODE_ENV === "development" ||
-                      process.env.VERCEL_ENV === "preview") &&
+                      process.env.NEXT_PUBLIC_VERCEL_ENV === "preview") &&
                       !session && (
                         <Menu.Item onClick={() => signIn("credentials")}>
                           Preview Login
