@@ -8,7 +8,7 @@ import NodePolyfillPlugin from "node-polyfill-webpack-plugin";
 import CopyPlugin from "copy-webpack-plugin";
 import bundleAnalyzer from "@next/bundle-analyzer";
 const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === "true",
+  enabled: process.env.ANALYZE === "false",
 });
 
 /** @type {import("next").NextConfig} */
@@ -48,7 +48,7 @@ const config = {
    */
   i18n: i18config.i18n,
   images: {
-    domains: ["lh3.googleusercontent.com"],
+    domains: ["lh3.googleusercontent.com", "avatars.githubusercontent.com"],
   },
 };
 export default withBundleAnalyzer(config);

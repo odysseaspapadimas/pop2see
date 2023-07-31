@@ -7,9 +7,12 @@ import {
   Session,
 } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
+import CredentialsProvider from "next-auth/providers/credentials";
+
 import { PromptOptionsType } from "prisma/generated/zod";
 import { env } from "src/env.mjs";
 import { prisma } from "src/server/db";
+import { User } from "@prisma/client";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
@@ -42,7 +45,28 @@ export type SessionUpdate = (data?: any) => Promise<Session | null>;
  */
 export const authOptions: NextAuthOptions = {
   callbacks: {
-    session: async ({ session, user }) => {
+    jwt: async({token, user}) => {
+      return token;
+    },
+    session: async ({ session, user, token}) => {
+      console.log(user, token, 'session')
+      if(token) {
+       const user = {
+          id: "clkqpr3810000qk0ha2kzli5o",
+          email: "preview@account.com",
+          name: "Preview Account",
+          image: "https://avatars.githubusercontent.com/u/26507069?v=4",
+          showBraille: false,
+          promptOptions: [],
+        }
+
+        return {
+          ...session,
+          user: {
+            ...user,
+          },
+        };
+      }
       return {
         ...session,
         user: {
@@ -86,6 +110,22 @@ export const authOptions: NextAuthOptions = {
       clientId: env.GOOGLE_CLIENT_ID,
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     }),
+    CredentialsProvider({
+      credentials: {
+      },
+      async authorize(credentials) {
+        console.log("test", credentials);
+
+        return Promise.resolve({
+          id: "clkqpr3810000qk0ha2kzli5o",
+          email: "preview@account.com",
+          name: "Preview Account",
+          image: "https://avatars.githubusercontent.com/u/26507069?v=4",
+          showBraille: false,
+          promptOptions: [],
+        });
+      },
+    }),
     /**
      * ...add more providers here.
      *
@@ -99,6 +139,9 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/signin",
   },
+  session: {
+    strategy: process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development" ? "jwt" : "database",
+  }
 };
 
 /**

@@ -22,7 +22,7 @@ import {
   Checkbox,
 } from "@mantine/core";
 import { ChangeEvent, useState } from "react";
-import { useSession, signOut } from "next-auth/react";
+import { useSession, signOut, signIn } from "next-auth/react";
 import { type Session } from "next-auth";
 import Link from "next/link";
 import SigninWithGoogle from "./ui/SigninWithGoogle";
@@ -100,6 +100,13 @@ const Header = () => {
                 </Menu.Target>
                 <Menu.Dropdown className="-translate-x-[8px]">
                   <>
+                    {(process.env.NODE_ENV === "development" ||
+                      process.env.VERCEL_ENV === "preview") &&
+                      !session && (
+                        <Menu.Item onClick={() => signIn("credentials")}>
+                          Preview Login
+                        </Menu.Item>
+                      )}
                     {session ? (
                       <>
                         <Menu.Item component={Link} href={`/`}>
