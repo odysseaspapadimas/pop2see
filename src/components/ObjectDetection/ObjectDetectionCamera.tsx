@@ -22,6 +22,8 @@ type Props = {
   session: InferenceSession | undefined;
   changeModelResolution: () => void;
   modelName: string;
+  videoCanvasRef: React.RefObject<HTMLCanvasElement>;
+  webcamRef: React.RefObject<Webcam>;
 };
 
 const WebcamComponent = ({
@@ -29,11 +31,11 @@ const WebcamComponent = ({
   postprocess,
   isLoading,
   session,
+  videoCanvasRef,
+  webcamRef
 }: Props) => {
   const [, setInferenceTime] = useState<number>(0);
   const [, setTotalTime] = useState<number>(0);
-  const webcamRef = useRef<Webcam>(null);
-  const videoCanvasRef = useRef<HTMLCanvasElement>(null);
   const liveDetection = useRef<boolean>(false);
 
   const [facingMode] = useState<string>("environment");

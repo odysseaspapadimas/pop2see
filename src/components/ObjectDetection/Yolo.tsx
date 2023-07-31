@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { runModelUtils } from "../../utils";
 import { useMutation } from "@tanstack/react-query";
 import { pollyTts } from "src/utils/polly";
+import Webcam from "react-webcam";
 
 const RES_TO_MODEL: [number[], string][] = [
   [[256, 256], "yolov7-tiny_256x256.onnx"],
@@ -20,12 +21,14 @@ const RES_TO_MODEL: [number[], string][] = [
 type Prediction = {
   class: string;
   score: number;
+  box: number[];
 };
 
 const Yolo = () => {
   const [modelResolution, setModelResolution] = useState<number[]>(
     RES_TO_MODEL[0]![0]
   );
+  const [canvasSize, setCanvasSize] = useState([0, 0]);
   const [modelName, setModelName] = useState(RES_TO_MODEL[0]![1]);
   const [session, setSession] = useState<InferenceSession | undefined>(
     undefined
@@ -33,6 +36,9 @@ const Yolo = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   const [predictions, setPredictions] = useState<Prediction[]>([]);
+
+  const webcamRef = useRef<Webcam>(null);
+
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -205,9 +211,58 @@ const Yolo = () => {
       const prediction = {
         class: yoloClasses[cls_id!]!.toString(),
         score: score,
+        box: [x0, y0, x1, y1],
       } as Prediction;
 
       setPredictions((prev) => [...prev, prediction]);
+
+      if (prediction.class === "cup") {
+        //calculate distance from center
+        const [x0, y0, x1, y1] = prediction.box;
+        if (!x0 || !y0 || !x1 || !y1) return;
+
+        //get dimensions from webcamRef
+        const webcamRefCurrent = webcamRef.current;
+        if (!webcamRefCurrent) return;
+        const canvas_width = webcamRefCurrent.video?.videoWidth;
+        const canvas_height = webcamRefCurrent.video?.videoHeight;
+
+        if (!canvas_width || !canvas_height) return;
+        setCanvasSize([canvas_width, canvas_height]);
+
+        const center_x = (x0 + x1) / 2;
+        const center_y = (y0 + y1) / 2;
+
+        // Calculate the center of the canvas
+        const canvas_center_x = canvas_width / 2;
+        const canvas_center_y = canvas_height / 2;
+
+        // Calculate the distance between the canvas center and bounding box center
+        const distance = Math.sqrt(
+          Math.pow(center_x - canvas_center_x, 2) +
+            Math.pow(center_y - canvas_center_y, 2)
+        );
+        const ctx = videoCanvasRef.current?.getContext("2d");
+        if (!ctx) return;
+        // ctx.beginPath();
+        // ctx.moveTo(canvas_center_x, canvas_center_y);
+        // ctx.lineTo(center_x, center_y);
+        // ctx.strokeStyle = "red"; // Set the line color (you can change it to any color you like)
+        // ctx.lineWidth = 2; // Set the line width
+        // ctx.stroke();
+
+        console.log(
+          distance,
+          "distance",
+          center_x,
+          center_y,
+          canvas_center_x,
+          canvas_center_y,
+          "centers"
+        );
+        playBeep(distance);
+        setDistance(distance);
+      }
 
       const color = conf2color(score! / 100);
 
@@ -251,13 +306,11 @@ const Yolo = () => {
         }
 
         // if we detected this class 3 times
-        console.log(predictionCounts.current[prediction.class], "pred count");
         if (predictionCounts.current[prediction.class] === 12) {
           //getAudio.mutate({ text: prediction.class });
 
           const utterance = new SpeechSynthesisUtterance(prediction.class);
-          speechSynthesis.speak(utterance);
-          console.log("play audio");
+          // speechSynthesis.speak(utterance);
 
           predictionCounts.current[prediction.class] = 0;
           setPredictions([]);
@@ -266,12 +319,49 @@ const Yolo = () => {
     }
 
     // if you want to clear the predictions array after each useEffect cycle
-  }, [predictions, getAudio]);
+  }, [predictions]);
+
+  const [distance, setDistance] = useState(0);
+  const videoCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  function playBeep(distance: number) {
+    // Create an AudioContext
+    const audioContext = new window.AudioContext();
+
+    // Create an oscillator node
+    const oscillator = audioContext.createOscillator();
+
+    // Connect the oscillator to the audio context's output (your speakers)
+    oscillator.connect(audioContext.destination);
+
+    // Set the oscillator type to 'square', which produces a simple beep sound
+    oscillator.type = "square";
+
+    // Calculate the beep frequency based on the distance
+    const maxFrequency = 2000; // Adjust this to set the maximum frequency (closer distance)
+    const minFrequency = 500; // Adjust this to set the minimum frequency (farther distance)
+    const beepFrequency = Math.min(maxFrequency, maxFrequency - distance * 5);
+
+    // Set the frequency of the oscillator (the pitch of the beep)
+    oscillator.frequency.setValueAtTime(
+      beepFrequency,
+      audioContext.currentTime
+    );
+
+    // Start the oscillator
+    oscillator.start();
+
+    // Stop the oscillator after a fixed duration (e.g., 100 milliseconds)
+    const beepDuration = 100; // in milliseconds
+    oscillator.stop(audioContext.currentTime + beepDuration / 1000);
+  }
 
   return (
     <>
       <audio ref={audioRef} />
       <ObjectDetectionCamera
+        videoCanvasRef={videoCanvasRef}
+        webcamRef={webcamRef}
         preprocess={preprocess}
         postprocess={postprocess}
         resizeCanvasCtx={resizeCanvasCtx}

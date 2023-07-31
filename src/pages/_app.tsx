@@ -7,7 +7,7 @@ import nextI18nConfig from "../../next-i18next.config.mjs";
 
 import "src/styles/globals.css";
 import Header from "src/components/Header";
-import { useColorScheme, useHotkeys, useLocalStorage } from "@mantine/hooks";
+import { useHotkeys, useLocalStorage } from "@mantine/hooks";
 import {
   type ColorScheme,
   ColorSchemeProvider,
