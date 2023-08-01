@@ -17,7 +17,7 @@ type ChatInputProps = {
   input: string;
   setInput: React.Dispatch<React.SetStateAction<string>>;
   handleInputChange: (e: any) => void;
-  formRef: React.RefObject<HTMLFormElement>;
+  formRef: React.RefObject<HTMLFormElement> | null;
   file: File | null;
   setFile: React.Dispatch<React.SetStateAction<File | null>>;
 };
@@ -93,7 +93,7 @@ const ChatInput = ({
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             // handleSubmit(e);
-            formRef.current?.requestSubmit();
+            formRef?.current?.requestSubmit();
           }
         }}
         rightSection={

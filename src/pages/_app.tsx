@@ -17,7 +17,7 @@ import {
 import { Poppins } from "next/font/google";
 import AuthGuard from "src/helpers/AuthGuard";
 import { NextPage } from "next";
-import { ReactElement, useState } from "react";
+import { ReactElement, useRef, useState } from "react";
 import { ChatLayoutContext } from "./chat";
 
 const poppins = Poppins({
@@ -52,6 +52,7 @@ const MyApp = ({
   useHotkeys([["mod+J", () => toggleColorScheme()]]);
 
   const [input, setInput] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
 
   const getLayout = Component.getLayout ?? ((page) => page);
 
@@ -100,7 +101,7 @@ const MyApp = ({
         <SessionProvider session={session}>
           <Header />
 
-          <ChatLayoutContext.Provider value={{ input, setInput }}>
+          <ChatLayoutContext.Provider value={{ input, setInput, formRef }}>
             {/* If component doesn't have requireAuth property set to false then requireAuth */}
             {Component.requireAuth !== false ? (
               <AuthGuard>

@@ -4,19 +4,34 @@ import Head from "next/head";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import nextI18nConfig from "../../../next-i18next.config.mjs";
-import { ReactElement, createContext, useContext, useState } from "react";
+import {
+  ReactElement,
+  createContext,
+  useContext,
+  useRef,
+  useState,
+} from "react";
 import { NextPageWithAuthAndLayout } from "../_app";
 import ExamplePrompt from "src/components/ChatGPT/ExamplePrompt";
 
 export const ChatLayoutContext = createContext<{
   input: string;
   setInput: React.Dispatch<React.SetStateAction<string>>;
-}>({ input: "", setInput: () => {} });
+  formRef: React.RefObject<HTMLFormElement> | null;
+}>({ input: "", setInput: () => {}, formRef: null });
 
 const ChatGPT: NextPageWithAuthAndLayout = ({}) => {
   const { t } = useTranslation("common");
 
-  const { setInput } = useContext(ChatLayoutContext);
+  const { setInput, formRef } = useContext(ChatLayoutContext);
+
+  const handleSelect = (prompt: string) => {
+    console.log("hi");
+    setInput(prompt);
+    setTimeout(() => {
+      formRef?.current?.requestSubmit();
+    }, 100);
+  };
 
   return (
     <>
@@ -27,13 +42,16 @@ const ChatGPT: NextPageWithAuthAndLayout = ({}) => {
         {t("chat.heading")}
       </Text>
 
-      <Text size="" className="mt-4 mb-2">
+      <Text size="" className="mb-2 mt-4">
         {t("chat.examples")}
       </Text>
       <div className="flex flex-col space-y-4">
-        <ExamplePrompt setInput={setInput} prompt="Scan a barcode" />
-        <ExamplePrompt setInput={setInput} prompt="How's the weather?" />
-        <ExamplePrompt setInput={setInput} prompt="What can you do?" />
+        <ExamplePrompt handleSelect={handleSelect} prompt="Scan a barcode" />
+        <ExamplePrompt
+          handleSelect={handleSelect}
+          prompt="How's the weather?"
+        />
+        <ExamplePrompt handleSelect={handleSelect} prompt="What can you do?" />
       </div>
     </>
   );

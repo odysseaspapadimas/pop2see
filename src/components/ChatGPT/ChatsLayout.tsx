@@ -53,7 +53,7 @@ export const AiChatContext = createContext<AiChatContextType>({
 
 const ChatsLayout = ({ children }: Props) => {
   const router = useRouter();
-  const { input, setInput } = useContext(ChatLayoutContext);
+  const { input, setInput, formRef } = useContext(ChatLayoutContext);
 
   const chatId = useMemo(() => {
     if (router.query.chatId) {
@@ -63,7 +63,6 @@ const ChatsLayout = ({ children }: Props) => {
     }
   }, [router]);
 
-  const formRef = useRef<HTMLFormElement>(null);
 
   const utils = api.useContext();
   const chats = api.chatgpt.getChats.useQuery();

@@ -1,12 +1,12 @@
 import { Card, Text } from "@mantine/core";
 
 type Props = {
-  setInput: React.Dispatch<React.SetStateAction<string>>;
+  handleSelect: (prompt: string) => void;
   prompt: string;
 };
-const ExamplePrompt = ({ setInput, prompt }: Props) => {
+const ExamplePrompt = ({ handleSelect, prompt }: Props) => {
   return (
-    <button onClick={() => setInput(prompt)} aria-label={prompt}>
+    <button onClick={() => handleSelect(prompt)} aria-label={prompt}>
       <Card
         w={275}
         sx={(theme) => ({
