@@ -34,6 +34,10 @@ const config = {
             from: "./src/models",
             to: "static/chunks/pages",
           },
+          {
+            from: "./public/yolo",
+            to: "static/chunks/pages",
+          }
         ],
       })
     );

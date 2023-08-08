@@ -4,6 +4,7 @@ import Yolo from "src/components/ObjectDetection/Yolo";
 import Vertex from "src/components/Vertex";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import nextI18nConfig from "../../next-i18next.config.mjs";
+import Tensorflow from "src/components/ObjectDetection/Tensorflow";
 
 const DetectionPage = () => {
   return (
@@ -14,7 +15,8 @@ const DetectionPage = () => {
       <div id="main-content">
         {/* <Tensorflow /> */}
         {/* <Vertex /> */}
-        <Yolo />
+        {/* <Yolo /> */}
+        <Tensorflow />
       </div>
     </>
   );
