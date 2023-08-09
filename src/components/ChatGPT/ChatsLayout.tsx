@@ -290,6 +290,8 @@ const ChatsLayout = ({ children }: Props) => {
 
   const [navOpened, setNavOpened] = useState(false);
 
+  const [opened2, setOpened2] = useState(false);
+
   return (
     <div id="main-content" className="flex">
       <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
@@ -303,7 +305,7 @@ const ChatsLayout = ({ children }: Props) => {
         </aside>
       </MediaQuery>
 
-      <Drawer
+      {/* <Drawer
         opened={navOpened}
         onClose={() => setNavOpened(false)}
         onClick={() => setNavOpened(false)}
@@ -332,14 +334,18 @@ const ChatsLayout = ({ children }: Props) => {
           chatId={chatId}
           handleDelete={handleDelete}
         />
+      </Drawer> */}
+
+      <Drawer opened={opened2} onClose={() =>setOpened2(false)} >
+        Test drawer
       </Drawer>
 
       <Container w="100%">
         <div className="flex items-center py-4 md:hidden">
           <div className="flex-1 text-left">
             <Burger
-              opened={navOpened}
-              onClick={() => setNavOpened((o) => !o)}
+              opened={opened2}
+              onClick={() => setOpened2((o) => !o)}
               size="sm"
               aria-label="open chats menu"
             />
