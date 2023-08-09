@@ -106,7 +106,7 @@ export const detectFrame = async (source: HTMLImageElement, model:tf.GraphModel,
 
   for (let i = 0; i < detReady.shape[0]; i++) {
     const rowData = detReady.slice([i, 0], [1, 6]); // get every first 6 element from every row
-    let [y1, x1, y2, x2, score, label] = rowData.dataSync(); // [y1, x1, y2, x2, score, label]
+    const [y1, x1, y2, x2, score, label] = rowData.dataSync(); // [y1, x1, y2, x2, score, label]
     const color = colors.get(label); // get label color
 
     const downSampleBox = [
