@@ -89,7 +89,7 @@ const ChatInput = ({
         autoComplete="off"
         size="lg"
         autosize
-        maxRows={5}
+        maxRows={input ? 5 : 1}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             // handleSubmit(e);

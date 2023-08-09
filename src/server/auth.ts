@@ -45,11 +45,10 @@ export type SessionUpdate = (data?: any) => Promise<Session | null>;
  */
 export const authOptions: NextAuthOptions = {
   callbacks: {
-    jwt: async({token, user}) => {
+    jwt: async({token}) => {
       return token;
     },
     session: async ({ session, user, token}) => {
-      console.log(user, token, 'session')
       if(token) {
        const user = {
           id: "clkqpr3810000qk0ha2kzli5o",
@@ -113,9 +112,7 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       credentials: {
       },
-      async authorize(credentials) {
-        console.log("test", credentials);
-
+      async authorize() {
         return Promise.resolve({
           id: "clkqpr3810000qk0ha2kzli5o",
           email: "preview@account.com",
