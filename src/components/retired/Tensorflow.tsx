@@ -1,187 +1,103 @@
-// Import dependencies
-import { useRef, useState, useEffect } from "react";
-import "@tensorflow/tfjs";
-import "@tensorflow/tfjs-backend-webgl";
-import * as cocossd from "@tensorflow-models/coco-ssd";
-import { useMutation } from "@tanstack/react-query";
-import { pollyTts } from "src/utils/polly";
-import { useRouter } from "next/router";
+import React, { useState, useEffect, useRef } from "react";
+import * as tf from "@tensorflow/tfjs";
+import "@tensorflow/tfjs-backend-webgpu"; // set backend to webgl
+import ButtonHandler from "./ButtonHandler";
+import { detectFrame, detectVideo } from "src/utils/detect";
+import { Container, Loader } from "@mantine/core";
+
+type Model = {
+  net: tf.GraphModel | null;
+  inputShape: number[];
+  outputShape?: number[][];
+};
 
 const Tensorflow = () => {
-  const router = useRouter();
-  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [loading, setLoading] = useState({ loading: true, progress: 0 }); // loading state
+  const [model, setModel] = useState<Model>({
+    net: null,
+    inputShape: [1, 0, 0, 3],
+  }); // init model & input shape
 
-  const videoRef = useRef<HTMLVideoElement>(null);
+  // references
+  const imageRef = useRef<HTMLImageElement>(null);
+  const cameraRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
 
-  const getAudio = useMutation({
-    mutationFn: pollyTts,
-    onSuccess: (audioUrl) => {
-      if (audioRef.current) {
-        audioRef.current.src = audioUrl;
-        console.log("play audio");
-        audioRef.current.play();
-      }
-    },
-  });
-
-  const [loadingModel, setLoadingModel] = useState(true);
-
-  const [predictions, setPredictions] = useState<cocossd.DetectedObject[]>([]);
+  // model configs
+  const modelName = "yolov8n-seg";
 
   useEffect(() => {
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    if (!video || !canvas) return;
-
-    navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "environment" } })
-      .then((stream) => {
-        setStream(stream);
-        video.srcObject = stream;
-        video.play();
-
-        const context = canvas.getContext("2d");
-        if (!context) return;
-        const modelPromise = cocossd.load();
-        function checkRepeatedPredictions(
-          currentPredictions: cocossd.DetectedObject[]
-        ) {
-          setPredictions((prev) => [...prev, ...currentPredictions]);
+    tf.ready().then(async () => {
+      const yolov8 = await tf.loadGraphModel(
+        `./_next/static/chunks/pages/model.json`,
+        {
+          onProgress: (fractions) => {
+            setLoading({ loading: true, progress: fractions }); // set loading fractions
+          },
         }
+      ); // load model
 
-        modelPromise.then((model) => {
-          setLoadingModel(false);
-          //let lastFrameTime = performance.now();
+      // warming up model
+      if (!yolov8.inputs[0]?.shape)
+        throw new Error("Model input shape is undefined");
+      const dummyInput = tf.randomUniform(
+        yolov8.inputs[0].shape,
+        0,
+        1,
+        "float32"
+      ); // random input
+      const warmupResults = yolov8.execute(dummyInput) as tf.Tensor[];
 
-          setInterval(() => {
-            // const currentTime = performance.now();
-            // const deltaTime = currentTime - lastFrameTime;
-            // const fps = 1000 / deltaTime;
-            // lastFrameTime = currentTime;
+      setLoading({ loading: false, progress: 1 });
+      setModel({
+        net: yolov8,
+        inputShape: yolov8.inputs[0].shape,
+        outputShape: warmupResults.map((e) => e.shape),
+      }); // set model & input shape
 
-            const videoWidth = video.videoWidth;
-            const videoHeight = video.videoHeight;
-            canvas.width = videoWidth;
-            canvas.height = videoHeight;
-            context.drawImage(video, 0, 0, videoWidth, videoHeight);
-            model
-              .detect(canvas)
-              .then((predictions) => {
-                // code to draw bounding boxes around detected objects
-                drawRect(predictions, context);
-                checkRepeatedPredictions(predictions);
-
-                // Display FPS on the canvas
-                // context.fillStyle = "white";
-                // context.font = "20px Arial";
-                // context.fillText(`FPS: ${fps.toFixed(2)}`, 10, 30); // Change the x, y position according to where you want to show FPS on canvas
-              })
-              .catch((err) => {
-                console.log(err);
-              });
-          }, 32);
-        });
-      })
-      .catch(() => {
-        // alert("Camera is unavailable")
-      });
-  }, [videoRef, canvasRef]);
-
-  useEffect(() => {
-    // loop through predictions and check if there are any repeated predictions more than 5 times
-    // if there are, then print the specific repeated prediction and delete the predictions array
-
-    const checkRepeatedPredictions = (
-      predictions: cocossd.DetectedObject[]
-    ) => {
-      const counts: { [key: string]: number } = {};
-
-      for (const prediction of predictions) {
-        if (prediction.score > 0.7) {
-          counts[prediction.class] = (counts[prediction.class] || 0) + 1;
-        }
-      }
-
-      for (const key in counts) {
-        //@ts-ignore
-        if (counts[key] > 10) {
-          return key;
-        }
-      }
-
-      return null;
-    };
-
-    if (predictions.length > 10) {
-      const repeatedPrediction = checkRepeatedPredictions(predictions);
-
-      if (repeatedPrediction) {
-        console.log(repeatedPrediction, "prediction");
-        // const utterance = new SpeechSynthesisUtterance(
-        //   repeatedPrediction + " found"
-        // );
-        // speechSynthesis.speak(utterance);
-        if (audioRef.current?.paused) {
-          getAudio.mutate({ text: repeatedPrediction + " found" });
-        }
-        setPredictions([]); // You may need to change this to a prop function passed down from parent component if predictions state is managed in parent component
-      }
-    }
-  }, [predictions, getAudio]);
-
-  useEffect(() => {
-    router.events.on("routeChangeStart", () => {
-      console.log("route change");
-      if (stream) {
-        stream.getTracks().forEach((track) => {
-          track.stop();
-        });
-      }
+      tf.dispose([warmupResults, dummyInput]); // cleanup memory
     });
-  }, [router, stream]);
+  }, []);
 
   return (
-    <div className="mx-auto w-screen sm:w-3/4 md:w-2/6">
-      <video ref={videoRef} autoPlay muted playsInline className="hidden" />
-      {loadingModel && (
-        <p className="p-4 text-center">Please wait while we&apos;re loading</p>
+    <Container className="">
+      {loading.loading && (
+        <>
+          <Loader />
+          <p>Loading model... {(loading.progress * 100).toFixed(2)}%</p>
+        </>
       )}
-      <canvas ref={canvasRef} className="max-w-full" />
-      <audio ref={audioRef} />
-    </div>
+      <div className="header">
+        <h1>📷 YOLOv8 Live Segmentation App</h1>
+        <p>
+          YOLOv8 live detection application on browser powered by{" "}
+          <code>tensorflow.js</code>
+        </p>
+        <p>
+          Serving : <code className="code">{modelName}</code>
+        </p>
+      </div>
+
+      <div className="relative max-w-2xl">
+        <video
+          className="w-full"
+          autoPlay
+          muted
+          ref={cameraRef}
+          onPlay={() =>
+            detectVideo(cameraRef.current, model, canvasRef.current)
+          }
+        />
+        <canvas
+          className="absolute inset-0 h-full w-full"
+          width={model.inputShape[2]}
+          height={model.inputShape[1]}
+          ref={canvasRef}
+        />
+      </div>
+
+      <ButtonHandler cameraRef={cameraRef} />
+    </Container>
   );
 };
-
 export default Tensorflow;
-
-const drawRect = (
-  predictions: cocossd.DetectedObject[],
-  context: CanvasRenderingContext2D
-) => {
-  // Loop through each prediction
-  context.font = "22px Arial";
-  context.strokeStyle = "#00FF00";
-  context.lineWidth = 2;
-  context.fillStyle = "#00FF00";
-
-  for (let i = 0; i < predictions.length; i++) {
-    const prediction = predictions[i];
-
-    if (prediction) {
-      const [x, y, width, height] = prediction.bbox;
-      const text = `${prediction.class} (${Math.round(
-        prediction.score * 100
-      )}%)`;
-
-      context.beginPath();
-      context.rect(x, y, width, height);
-      context.stroke();
-
-      context.beginPath();
-      context.fillText(text, x, y - 5);
-      context.fill();
-    }
-  }
-};
