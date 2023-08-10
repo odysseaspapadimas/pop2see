@@ -19,6 +19,7 @@ import AuthGuard from "src/helpers/AuthGuard";
 import { NextPage } from "next";
 import { ReactElement, useRef, useState } from "react";
 import { ChatLayoutContext } from "./chat";
+import Head from "next/head";
 
 const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800", "900"],
@@ -99,6 +100,12 @@ const MyApp = ({
         toggleColorScheme={toggleColorScheme}
       >
         <SessionProvider session={session}>
+          <Head>
+            <meta
+              name="viewport"
+              content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+            />
+          </Head>
           <Header />
 
           <ChatLayoutContext.Provider value={{ input, setInput, formRef }}>
