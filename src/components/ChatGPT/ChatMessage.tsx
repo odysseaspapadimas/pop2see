@@ -142,7 +142,7 @@ const ChatMessage = ({
                     key={index}
                     aria-live="polite"
                   >
-                    {text}
+                    {text.replace(/{"function_call".*?}}/, "")}
                   </p>
                 ) : (
                   <Prism
