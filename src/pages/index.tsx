@@ -1,5 +1,5 @@
 import { Button, Card } from "@mantine/core";
-import { IconMessageCircle, IconScan, IconScanEye } from "@tabler/icons-react";
+import { IconMessageCircle, IconScanEye } from "@tabler/icons-react";
 import { type NextPage } from "next";
 import Head from "next/head";
 import Link from "next/link";
