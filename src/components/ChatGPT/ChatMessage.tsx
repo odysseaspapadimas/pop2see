@@ -11,6 +11,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { pollyTts } from "src/utils/polly";
 import Braille from "./Braille";
+import { i18n } from "next-i18next";
 
 type Props = {
   message: Message;
@@ -110,7 +111,7 @@ const ChatMessage = ({
           ) : message.role === "assistant" ? (
             <>
               <div className="absolute right-3 top-3 flex items-center space-x-2">
-                {audioPaused ? (
+                {i18n?.language !== "el" && audioPaused ? (
                   <ActionIcon
                     loading={getAudio.isLoading}
                     disabled={isLoadingResponse}
@@ -119,7 +120,7 @@ const ChatMessage = ({
                   >
                     <IconVolume />
                   </ActionIcon>
-                ) : (
+                ) : !audioPaused && (
                   <ActionIcon
                     onClick={() => {
                       setAudioPaused(true);
@@ -141,7 +142,7 @@ const ChatMessage = ({
                     key={index}
                     aria-live="polite"
                   >
-                    {text}
+                    {text.replace(/{"function_call".*?}}/, "")}
                   </p>
                 ) : (
                   <Prism
