@@ -33,25 +33,6 @@ const Home: NextPage = () => {
             {t("navlinks.chat")}
           </Button>
         </Card>
-
-        <Card
-          aria-label={t("navlinks.qr")}
-          shadow="sm"
-          radius="md"
-          withBorder
-          w={250}
-        >
-          <div
-            aria-hidden="true"
-            className="flex items-center justify-center pb-3 pt-2"
-          >
-            <IconScan size={32} />
-          </div>
-
-          <Button component={Link} href="/qr" fullWidth>
-            {t("navlinks.qr")}
-          </Button>
-        </Card>
         <Card
           aria-label={t("navlinks.detection")}
           shadow="sm"
