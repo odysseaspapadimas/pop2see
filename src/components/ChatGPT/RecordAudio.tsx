@@ -40,9 +40,29 @@ const RecordAudio = ({
 
   const [recording, setRecording] = useState(false);
 
+  const audioContext = new window.AudioContext();
+
+  // Function to generate a beep sound
+  function generateBeep(frequency: number) {
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+
+    oscillator.type = "sine"; // Sine wave for a simple beep sound
+    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime); // Frequency of the beep
+    
+    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime); // Adjust the volume here (0.1 for lower volume)
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.1); // Beep duration (in seconds)
+  }
+
   const handleClick = () => {
     if (!recording) {
       setRecording(true);
+      generateBeep(1000);
       recorder
         .start()
         .then(() => {
@@ -53,6 +73,7 @@ const RecordAudio = ({
         });
     } else {
       setRecording(false);
+      generateBeep(750);
       recorder
         .stop()
         .getMp3()

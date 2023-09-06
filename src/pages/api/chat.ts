@@ -1,23 +1,20 @@
-import {
-  AIStream,
-  AIStreamCallbacks,
-  Message,
-  OpenAIStream,
-  StreamingTextResponse,
-} from "ai";
+import { Message, OpenAIStream, StreamingTextResponse } from "ai";
 import { NextRequest } from "next/server";
-import { openai, parseOpenAIStream, PrismaRoleSchema } from "src/utils/openai";
+import { openai } from "src/utils/openai";
 
 import { PrismaClient } from "@prisma/client/edge";
-import {
-  ChatCompletionFunctions,
-  ChatCompletionRequestMessage,
-  CreateChatCompletionRequestFunctionCall,
-  CreateChatCompletionResponse,
-} from "openai-edge";
+
 import { getWeather } from "src/lib/server-functions";
 import { kv } from "@vercel/kv";
+import {
+  CompletionCreateParams,
+  CreateChatCompletionRequestMessage,
+} from "openai/resources/chat";
+
+import { PrismaRoleSchema } from "src/utils/prismaRoles";
 // import { currentLocale } from "src/lib/utils";
+
+const MODEL = "gpt-3.5-turbo-0613";
 
 const prisma = new PrismaClient();
 
@@ -25,7 +22,7 @@ export const config = {
   runtime: "edge",
 };
 
-export const functions: ChatCompletionFunctions[] = [
+export const functions: CompletionCreateParams.Function[] = [
   {
     name: "get_current_weather",
     description:
@@ -125,6 +122,20 @@ export const functions: ChatCompletionFunctions[] = [
       required: ["number"],
     },
   },
+  {
+    name: "maps_directions",
+    description: "Redirect to google maps with directions to a location",
+    parameters: {
+      type: "object",
+      properties: {
+        location: {
+          type: "string",
+          description: "The location to get directions to",
+        },
+      },
+      required: ["location"],
+    },
+  },
 ];
 
 export default async function handler(req: NextRequest) {
@@ -136,13 +147,13 @@ export default async function handler(req: NextRequest) {
     promptString,
   }: {
     messages: Message[];
-    function_call: CreateChatCompletionRequestFunctionCall;
+    function_call: CompletionCreateParams.FunctionCallOption;
     chatId: string;
     chatName: string;
     promptString: string | undefined;
   } = await req.json();
 
-  const messages: ChatCompletionRequestMessage[] = extraMessages.map(
+  const messages: CreateChatCompletionRequestMessage[] = extraMessages.map(
     ({ content, role, name }) => ({ content, role, name })
   );
 
@@ -163,14 +174,12 @@ export default async function handler(req: NextRequest) {
     messages.unshift({ role: "system", content: promptString });
   }
 
-  console.log(messages, "messages");
-
   //console.log(currentLocale(req), "current locale");
 
-  const response = await openai.createChatCompletion({
-    model: "gpt-3.5-turbo-0613",
+  const response = await openai.chat.completions.create({
+    model: MODEL,
     stream: true,
-    messages,
+    messages: messages,
     functions,
     function_call,
   });
@@ -181,6 +190,7 @@ export default async function handler(req: NextRequest) {
         { name, arguments: args },
         createFunctionCallMessages
       ) => {
+        console.log(name, args, "onFunctionCall");
         if (name === "get_current_weather") {
           const location = args.location as string;
 
@@ -188,11 +198,11 @@ export default async function handler(req: NextRequest) {
             const newMessages = createFunctionCallMessages(
               "In order to provide you with accurate weather information, could you please provide the name of a city or a specific location"
             );
-            return openai.createChatCompletion({
+            return openai.chat.completions.create({
               //@ts-ignore
               messages: [...messages, ...newMessages],
               stream: true,
-              model: "gpt-3.5-turbo-0613",
+              model: MODEL,
               functions,
             });
           }
@@ -201,11 +211,11 @@ export default async function handler(req: NextRequest) {
 
           const newMessages = createFunctionCallMessages(weatherData);
 
-          return openai.createChatCompletion({
+          return openai.chat.completions.create({
             //@ts-ignore
             messages: [...messages, ...newMessages],
             stream: true,
-            model: "gpt-3.5-turbo-0613",
+            model: MODEL,
             functions,
           });
         } else if (name === "get_drug_info") {
@@ -215,11 +225,11 @@ export default async function handler(req: NextRequest) {
             const newMessages = createFunctionCallMessages(
               "Please provide either a drug id or name"
             );
-            return openai.createChatCompletion({
+            return openai.chat.completions.create({
               //@ts-ignore
               messages: [...messages, ...newMessages],
               stream: true,
-              model: "gpt-3.5-turbo-0613",
+              model: MODEL,
               functions,
             });
           }
@@ -233,22 +243,22 @@ export default async function handler(req: NextRequest) {
 
           if (!drug) {
             const newMessages = createFunctionCallMessages("No drug found");
-            return openai.createChatCompletion({
+            return openai.chat.completions.create({
               //@ts-ignore
               messages: [...messages, ...newMessages],
               stream: true,
-              model: "gpt-3.5-turbo-0613",
+              model: MODEL,
               functions,
             });
           }
 
           const newMessages = createFunctionCallMessages(JSON.stringify(drug));
 
-          return openai.createChatCompletion({
+          return openai.chat.completions.create({
             //@ts-ignore
             messages: [...messages, ...newMessages],
             stream: true,
-            model: "gpt-3.5-turbo-0613",
+            model: MODEL,
             functions,
           });
         } else if (name === "get_hospital_info") {
@@ -258,11 +268,11 @@ export default async function handler(req: NextRequest) {
             const newMessages = createFunctionCallMessages(
               "Please provide a hospital name"
             );
-            return openai.createChatCompletion({
+            return openai.chat.completions.create({
               //@ts-ignore
               messages: [...messages, ...newMessages],
               stream: true,
-              model: "gpt-3.5-turbo-0613",
+              model: MODEL,
               functions,
             });
           }
@@ -278,11 +288,11 @@ export default async function handler(req: NextRequest) {
 
           if (!hospital) {
             const newMessages = createFunctionCallMessages("No hospital found");
-            return openai.createChatCompletion({
+            return openai.chat.completions.create({
               //@ts-ignore
               messages: [...messages, ...newMessages],
               stream: true,
-              model: "gpt-3.5-turbo-0613",
+              model: MODEL,
               functions,
             });
           }
@@ -291,11 +301,11 @@ export default async function handler(req: NextRequest) {
             JSON.stringify(hospital)
           );
 
-          return openai.createChatCompletion({
+          return openai.chat.completions.create({
             //@ts-ignore
             messages: [...messages, ...newMessages],
             stream: true,
-            model: "gpt-3.5-turbo-0613",
+            model: MODEL,
             functions,
           });
         }
@@ -322,8 +332,11 @@ export default async function handler(req: NextRequest) {
           },
         });
       },
-      onCompletion: async (completion) => {
-        //save completion on db
+      // onCompletion: async (completion) => {
+      //   //save completion on db
+
+      // },
+      onFinal: async (completion) => {
         console.log(completion, "oncomplete");
         try {
           const parsed = JSON.parse(completion);
@@ -338,7 +351,7 @@ export default async function handler(req: NextRequest) {
         });
 
         if (!chatName) {
-          const result = await openai.createChatCompletion({
+          const result = await openai.chat.completions.create({
             model: "gpt-3.5-turbo",
             messages: [
               {
@@ -350,9 +363,7 @@ export default async function handler(req: NextRequest) {
             ],
           });
 
-          const data: CreateChatCompletionResponse = await result.json();
-
-          const systemMessage = data.choices[0];
+          const systemMessage = result.choices[0];
 
           if (!systemMessage || !systemMessage.message) {
             throw new Error("No system message returned from OpenAI");
@@ -405,30 +416,30 @@ const mockStream = (message: string) => {
   });
 };
 
-export function _OpenAIStream(
-  res: Response,
-  cb?: AIStreamCallbacks
-): ReadableStream {
-  if (res.ok) {
-    return AIStream(res, parseOpenAIStream(), cb);
-  } else {
-    if (res.body) {
-      const reader = res.body.getReader();
-      return new ReadableStream({
-        async start(controller) {
-          const { done, value } = await reader.read();
-          if (!done) {
-            const errorText = new TextDecoder().decode(value);
-            controller.error(new Error(`Response error: ${errorText}`));
-          }
-        },
-      });
-    } else {
-      return new ReadableStream({
-        start(controller) {
-          controller.error(new Error("Response error: No response body"));
-        },
-      });
-    }
-  }
-}
+// export function _OpenAIStream(
+//   res: Response,
+//   cb?: OpenAIStreamCallbacks
+// ): ReadableStream {
+//   if (res.ok) {
+//     return AIStream(res, parseOpenAIStream(), cb);
+//   } else {
+//     if (res.body) {
+//       const reader = res.body.getReader();
+//       return new ReadableStream({
+//         async start(controller) {
+//           const { done, value } = await reader.read();
+//           if (!done) {
+//             const errorText = new TextDecoder().decode(value);
+//             controller.error(new Error(`Response error: ${errorText}`));
+//           }
+//         },
+//       });
+//     } else {
+//       return new ReadableStream({
+//         start(controller) {
+//           controller.error(new Error("Response error: No response body"));
+//         },
+//       });
+//     }
+//   }
+// }

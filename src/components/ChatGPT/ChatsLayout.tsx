@@ -2,13 +2,11 @@ import {
   Burger,
   Button,
   Center,
-  CloseButton,
   Container,
   Divider,
   Drawer,
   Loader,
   MediaQuery,
-  Overlay,
   ScrollArea,
   Text,
 } from "@mantine/core";
@@ -22,20 +20,19 @@ import {
   createContext,
   useContext,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { api } from "src/utils/api";
 import ChatInput from "./ChatInput";
 import { useChat } from "ai/react";
-import { MessageRole } from "src/utils/openai";
 import { ChatRequest, FunctionCallHandler, Message, nanoid } from "ai";
-import { useClickOutside, useDisclosure } from "@mantine/hooks";
+import { useDisclosure } from "@mantine/hooks";
 import QRScanner from "./QRScanner";
 import cuid from "cuid";
 import { ChatLayoutContext } from "src/pages/chat";
 import Vision from "./Vision";
 import { getBase64 } from "src/lib/utils";
+import { MessageRole } from "src/utils/prismaRoles";
 
 type Props = {
   children: React.ReactNode;
@@ -64,6 +61,7 @@ const ChatsLayout = ({ children }: Props) => {
       return cuid();
     }
   }, [router]);
+
 
   const utils = api.useContext();
   const chats = api.chatgpt.getChats.useQuery();
@@ -123,6 +121,7 @@ const ChatsLayout = ({ children }: Props) => {
     chatMessages,
     functionCall
   ) => {
+    console.log(functionCall, "function call");
     if (functionCall.name === "get_current_time") {
       const time = new Date().toLocaleTimeString();
 
@@ -189,23 +188,42 @@ const ChatsLayout = ({ children }: Props) => {
               id: nanoid(),
               name: "call_number",
               role: "function" as const,
+              content: `Calling ${args.number}`,
+            },
+          ],
+        };
+
+        const synth = window.speechSynthesis;
+        const utterance = new SpeechSynthesisUtterance("Redirecting to phone");
+        synth.speak(utterance);
+
+        //open phone app
+        setTimeout(() => {
+          open(`tel:${args.number}`);
+        }, 3000);
+
+        return functionResponse;
+      }
+    } else if (functionCall.name === "maps_directions") {
+      if (functionCall.arguments) {
+        const args: { location: string } = JSON.parse(functionCall.arguments);
+
+        const functionResponse: ChatRequest = {
+          messages: [
+            ...chatMessages,
+            {
+              id: nanoid(),
+              name: "maps_directions",
+              role: "function" as const,
               content: "",
             },
           ],
         };
 
-        //speech synthesis
-        const synth = window.speechSynthesis;
-        window.speechSynthesis.onvoiceschanged = () => {
-          console.log(synth.getVoices(), "voices");
-        };
-        const utterance = new SpeechSynthesisUtterance("Redirecting to phone");
-        synth.speak(utterance);
-
-        //open phone app
+        console.log("run function");
 
         setTimeout(() => {
-          open(`tel:${args.number}`);
+          open(`geo:?q=${args.location}`);
         }, 3000);
 
         return functionResponse;
@@ -291,8 +309,6 @@ const ChatsLayout = ({ children }: Props) => {
 
   const [navOpened, setNavOpened] = useState(false);
 
-  const drawerRef = useClickOutside(() => setNavOpened(false));
-
   return (
     <div id="main-content" className="flex">
       <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
@@ -306,7 +322,7 @@ const ChatsLayout = ({ children }: Props) => {
         </aside>
       </MediaQuery>
 
-      {/* <Drawer
+      <Drawer
         opened={navOpened}
         onClose={() => setNavOpened(false)}
         onClick={() => setNavOpened(false)}
@@ -335,38 +351,7 @@ const ChatsLayout = ({ children }: Props) => {
           chatId={chatId}
           handleDelete={handleDelete}
         />
-      </Drawer> */}
-      {navOpened && (
-        <Overlay
-          color="#000"
-          opacity={0.5}
-          top={70}
-          className="transition-all duration-200 ease-in-out"
-        />
-      )}
-
-      <div
-        ref={drawerRef}
-        className="fixed left-0 top-[70px] z-[999] flex h-screen-header w-[268px] flex-col bg-[#1A1B1E] p-4 transition-all duration-200 ease-in-out"
-        style={{
-          transform: navOpened ? "translateX(0)" : "translateX(-100%)",
-        }}
-      >
-        <CloseButton
-          iconSize={20}
-          aria-label="Close menu"
-          onClick={() => setNavOpened(false)}
-          className="mb-4 mt-2 self-end"
-        />
-
-        <SidebardContent
-          chats={chats.data}
-          chatLoading={chats.isLoading}
-          chatId={chatId}
-          handleDelete={handleDelete}
-          setNavOpened={setNavOpened}
-        />
-      </div>
+      </Drawer>
 
       <Container w="100%">
         <div className="flex items-center py-4 md:hidden">
@@ -439,7 +424,6 @@ type SidebarProps = {
   chatLoading: boolean;
   chatId: string | undefined;
   handleDelete: (chatId: string) => void;
-  setNavOpened?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const SidebardContent = ({
@@ -447,7 +431,6 @@ const SidebardContent = ({
   chatLoading,
   chatId,
   handleDelete,
-  setNavOpened,
 }: SidebarProps) => {
   const { t } = useTranslation("common");
   return (
@@ -456,7 +439,6 @@ const SidebardContent = ({
         <Button
           variant="default"
           component={Link}
-          onClick={() => setNavOpened && setNavOpened(false)}
           href="/chat"
           className="mb-4"
           rightIcon={<IconPlus />}
@@ -480,7 +462,6 @@ const SidebardContent = ({
                 component={Link}
                 href={`/chat/${chat.id}`}
                 variant={chatId === chat.id ? "filled" : "default"}
-                onClick={() => setNavOpened && setNavOpened(false)}
                 w={204}
                 mx="auto"
                 classNames={{ label: "block truncate" }}
