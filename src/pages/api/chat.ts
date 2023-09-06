@@ -7,8 +7,8 @@ import { PrismaClient } from "@prisma/client/edge";
 import { getWeather } from "src/lib/server-functions";
 import { kv } from "@vercel/kv";
 import {
-  CompletionCreateParams,
-  CreateChatCompletionRequestMessage,
+  ChatCompletionCreateParams,
+  ChatCompletionMessageParam,
 } from "openai/resources/chat";
 
 import { PrismaRoleSchema } from "src/utils/prismaRoles";
@@ -22,7 +22,7 @@ export const config = {
   runtime: "edge",
 };
 
-export const functions: CompletionCreateParams.Function[] = [
+export const functions: ChatCompletionCreateParams.Function[] = [
   {
     name: "get_current_weather",
     description:
@@ -147,13 +147,13 @@ export default async function handler(req: NextRequest) {
     promptString,
   }: {
     messages: Message[];
-    function_call: CompletionCreateParams.FunctionCallOption;
+    function_call: ChatCompletionCreateParams.FunctionCallOption;
     chatId: string;
     chatName: string;
     promptString: string | undefined;
   } = await req.json();
 
-  const messages: CreateChatCompletionRequestMessage[] = extraMessages.map(
+  const messages: ChatCompletionMessageParam[] = extraMessages.map(
     ({ content, role, name }) => ({ content, role, name })
   );
 
