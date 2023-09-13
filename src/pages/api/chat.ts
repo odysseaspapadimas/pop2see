@@ -14,7 +14,7 @@ import {
 import { PrismaRoleSchema } from "src/utils/prismaRoles";
 // import { currentLocale } from "src/lib/utils";
 
-const MODEL = "gpt-3.5-turbo-0613";
+const MODEL = "gpt-3.5-turbo-16k-0613";
 
 const prisma = new PrismaClient();
 
