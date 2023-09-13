@@ -140,7 +140,6 @@ const ChatMessage = ({
                   <p
                     className="whitespace-pre-line"
                     key={index}
-                    aria-live="polite"
                   >
                     {text.replace(/{"function_call".*?}}/, "")}
                   </p>
