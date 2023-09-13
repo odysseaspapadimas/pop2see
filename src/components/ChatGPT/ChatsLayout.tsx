@@ -2,11 +2,12 @@ import {
   Burger,
   Button,
   Center,
+  CloseButton,
   Container,
   Divider,
-  Drawer,
   Loader,
   MediaQuery,
+  Overlay,
   ScrollArea,
   Text,
 } from "@mantine/core";
@@ -15,18 +16,12 @@ import { useTranslation } from "next-i18next";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Chat } from "prisma/generated/zod";
-import {
-  FormEvent,
-  createContext,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
+import { FormEvent, createContext, useContext, useMemo, useState } from "react";
 import { api } from "src/utils/api";
 import ChatInput from "./ChatInput";
 import { useChat } from "ai/react";
 import { ChatRequest, FunctionCallHandler, Message, nanoid } from "ai";
-import { useDisclosure } from "@mantine/hooks";
+import { useClickOutside, useDisclosure } from "@mantine/hooks";
 import QRScanner from "./QRScanner";
 import cuid from "cuid";
 import { ChatLayoutContext } from "src/pages/chat";
@@ -61,7 +56,6 @@ const ChatsLayout = ({ children }: Props) => {
       return cuid();
     }
   }, [router]);
-
 
   const utils = api.useContext();
   const chats = api.chatgpt.getChats.useQuery();
@@ -309,6 +303,8 @@ const ChatsLayout = ({ children }: Props) => {
 
   const [navOpened, setNavOpened] = useState(false);
 
+  const drawerRef = useClickOutside(() => setNavOpened(false));
+
   return (
     <div id="main-content" className="flex">
       <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
@@ -322,7 +318,7 @@ const ChatsLayout = ({ children }: Props) => {
         </aside>
       </MediaQuery>
 
-      <Drawer
+      {/* <Drawer
         opened={navOpened}
         onClose={() => setNavOpened(false)}
         onClick={() => setNavOpened(false)}
@@ -351,7 +347,39 @@ const ChatsLayout = ({ children }: Props) => {
           chatId={chatId}
           handleDelete={handleDelete}
         />
-      </Drawer>
+      </Drawer> */}
+
+      {navOpened && (
+        <Overlay
+          color="#000"
+          opacity={0.5}
+          top={70}
+          className="transition-all duration-200 ease-in-out"
+        />
+      )}
+
+      <div
+        ref={drawerRef}
+        className="fixed left-0 top-[70px] z-[999] flex h-screen-header w-[268px] flex-col bg-[#1A1B1E] p-4 transition-all duration-200 ease-in-out"
+        style={{
+          transform: navOpened ? "translateX(0)" : "translateX(-100%)",
+        }}
+      >
+        <CloseButton
+          iconSize={20}
+          aria-label="Close menu"
+          onClick={() => setNavOpened(false)}
+          className="mb-4 mt-2 self-end"
+        />
+
+        <SidebardContent
+          chats={chats.data}
+          chatLoading={chats.isLoading}
+          chatId={chatId}
+          handleDelete={handleDelete}
+          setNavOpened={setNavOpened}
+        />
+      </div>
 
       <Container w="100%">
         <div className="flex items-center py-4 md:hidden">
@@ -424,6 +452,7 @@ type SidebarProps = {
   chatLoading: boolean;
   chatId: string | undefined;
   handleDelete: (chatId: string) => void;
+  setNavOpened?: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const SidebardContent = ({
@@ -431,6 +460,7 @@ const SidebardContent = ({
   chatLoading,
   chatId,
   handleDelete,
+  setNavOpened,
 }: SidebarProps) => {
   const { t } = useTranslation("common");
   return (
@@ -439,6 +469,7 @@ const SidebardContent = ({
         <Button
           variant="default"
           component={Link}
+          onClick={() => setNavOpened && setNavOpened(false)}
           href="/chat"
           className="mb-4"
           rightIcon={<IconPlus />}
@@ -462,6 +493,7 @@ const SidebardContent = ({
                 component={Link}
                 href={`/chat/${chat.id}`}
                 variant={chatId === chat.id ? "filled" : "default"}
+                onClick={() => setNavOpened && setNavOpened(false)}
                 w={204}
                 mx="auto"
                 classNames={{ label: "block truncate" }}
