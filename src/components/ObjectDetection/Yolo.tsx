@@ -260,8 +260,8 @@ const Yolo = () => {
           canvas_center_y,
           "centers"
         );
-        playBeep(distance);
-        setDistance(distance);
+        // playBeep(distance);
+        // setDistance(distance);
       }
 
       const color = conf2color(score! / 100);
@@ -307,9 +307,9 @@ const Yolo = () => {
 
         // if we detected this class 3 times
         if (predictionCounts.current[prediction.class] === 12) {
-          //getAudio.mutate({ text: prediction.class });
+          getAudio.mutate({ text: prediction.class });
 
-          const utterance = new SpeechSynthesisUtterance(prediction.class);
+          // const utterance = new SpeechSynthesisUtterance(prediction.class);
           // speechSynthesis.speak(utterance);
 
           predictionCounts.current[prediction.class] = 0;
