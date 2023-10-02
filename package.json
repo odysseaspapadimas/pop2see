@@ -14,7 +14,7 @@
     "@cyber2024/pdf-parse-fixed": "^1.2.5",
     "@emotion/react": "^11.11.1",
     "@emotion/server": "^11.11.0",
-    "@mantine/core": "^6.0.17",
+    "@mantine/core": "^6.0.21",
     "@mantine/dropzone": "^6.0.17",
     "@mantine/hooks": "^6.0.17",
     "@mantine/next": "^6.0.17",
