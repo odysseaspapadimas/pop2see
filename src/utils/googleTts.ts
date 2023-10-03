@@ -12,7 +12,7 @@ export const googleTts = async ({
     {
       method: "POST",
       headers: {
-        "x-goog-api-key": env.NEXT_PUBLIC_GOOGLE_TTS_API_KEY,
+        "x-goog-api-key": process.env.NEXT_PUBLIC_GOOGLE_TTS_API_KEY!,
         "Content-Type": "application/json; charset=utf-8",
       },
       body: JSON.stringify({
