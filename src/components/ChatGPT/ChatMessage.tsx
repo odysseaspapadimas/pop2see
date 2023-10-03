@@ -12,6 +12,8 @@ import { useEffect, useRef, useState } from "react";
 import { pollyTts } from "src/utils/polly";
 import Braille from "./Braille";
 import { i18n } from "next-i18next";
+import { api } from "src/utils/api";
+import { googleTts } from "src/utils/googleTts";
 
 type Props = {
   message: Message;
@@ -55,9 +57,13 @@ const ChatMessage = ({
 
   const theme = useMantineTheme();
 
+  const gtts = api.tts.get.useMutation();
+
   const getAudio = useMutation({
-    mutationFn: pollyTts,
+    mutationFn: googleTts,
     onSuccess: (audioUrl) => {
+      const audio = new AudioContext();
+      audio.resume();
       if (audioRef.current) {
         audioRef.current.src = audioUrl;
         audioRef.current.play();
@@ -111,25 +117,32 @@ const ChatMessage = ({
           ) : message.role === "assistant" ? (
             <>
               <div className="absolute right-3 top-3 flex items-center space-x-2">
-                {i18n?.language !== "el" && audioPaused ? (
+                {audioPaused ? (
                   <ActionIcon
                     loading={getAudio.isLoading}
                     disabled={isLoadingResponse}
-                    onClick={() => getAudio.mutate({ text: message.content })}
+                    onClick={() =>
+                      getAudio.mutate({
+                        text: message.content,
+                        locale: i18n?.language || "en",
+                      })
+                    }
                     aria-label="text to speech"
                   >
                     <IconVolume />
                   </ActionIcon>
-                ) : !audioPaused && (
-                  <ActionIcon
-                    onClick={() => {
-                      setAudioPaused(true);
-                      audioRef.current?.pause();
-                    }}
-                    aria-label="stop text to speech"
-                  >
-                    <IconPlayerStopFilled />
-                  </ActionIcon>
+                ) : (
+                  !audioPaused && (
+                    <ActionIcon
+                      onClick={() => {
+                        setAudioPaused(true);
+                        audioRef.current?.pause();
+                      }}
+                      aria-label="stop text to speech"
+                    >
+                      <IconPlayerStopFilled />
+                    </ActionIcon>
+                  )
                 )}
 
                 {showBraille && <Braille message={message.content} />}
@@ -137,10 +150,7 @@ const ChatMessage = ({
               </div>
               {message.content.split("```").map((text, index) =>
                 index % 2 === 0 ? (
-                  <p
-                    className="whitespace-pre-line"
-                    key={index}
-                  >
+                  <p className="whitespace-pre-line" key={index}>
                     {text.replace(/{"function_call".*?}}/, "")}
                   </p>
                 ) : (

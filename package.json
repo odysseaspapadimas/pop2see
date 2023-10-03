@@ -14,6 +14,7 @@
     "@cyber2024/pdf-parse-fixed": "^1.2.5",
     "@emotion/react": "^11.11.1",
     "@emotion/server": "^11.11.0",
+    "@google-cloud/text-to-speech": "^5.0.1",
     "@mantine/core": "^6.0.21",
     "@mantine/dropzone": "^6.0.21",
     "@mantine/hooks": "^6.0.21",

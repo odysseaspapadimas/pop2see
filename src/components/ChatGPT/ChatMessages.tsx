@@ -28,9 +28,9 @@ const ChatMessages = () => {
       behavior,
     });
 
-  useEffect(() => {
-    console.log(messages, "messages");
-  }, [messages]);
+  // useEffect(() => {
+  //   console.log(messages, "messages");
+  // }, [messages]);
 
   useEffect(() => {
     if (!chat.isFetched) return;
