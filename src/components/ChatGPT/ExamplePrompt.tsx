@@ -8,7 +8,7 @@ const ExamplePrompt = ({ handleSelect, prompt }: Props) => {
   return (
     <button onClick={() => handleSelect(prompt)} aria-label={prompt}>
       <Card
-        w={275}
+        w={300}
         sx={(theme) => ({
           backgroundColor:
             theme.colorScheme === "light" ? theme.colors.blue[0] : theme.colors.dark[6],
@@ -20,7 +20,7 @@ const ExamplePrompt = ({ handleSelect, prompt }: Props) => {
           },
         })}
       >
-        <Text>{prompt}→</Text>
+        <Text>{prompt} →</Text>
       </Card>
     </button>
   );

@@ -43,15 +43,15 @@ const ChatGPT: NextPageWithAuthAndLayout = ({}) => {
       </Text>
 
       <Text size="" className="mb-2 mt-4">
-        {t("chat.examples")}
+        {t("chat.examples.title")}
       </Text>
       <div className="flex flex-col space-y-4">
-        <ExamplePrompt handleSelect={handleSelect} prompt="Scan a barcode" />
+        <ExamplePrompt handleSelect={handleSelect} prompt={t("chat.examples.buttons.scan")} />
         <ExamplePrompt
           handleSelect={handleSelect}
-          prompt="How's the weather?"
+          prompt={t("chat.examples.buttons.weather")}
         />
-        <ExamplePrompt handleSelect={handleSelect} prompt="What can you do?" />
+        <ExamplePrompt handleSelect={handleSelect} prompt={t("chat.examples.buttons.capabilities")} />
       </div>
     </>
   );
