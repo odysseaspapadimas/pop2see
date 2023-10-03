@@ -48,38 +48,4 @@ export const ttsRouter = createTRPCRouter({
 
       return result;
     }),
-  get: protectedProcedure
-    .input(z.object({ text: z.string(), locale: z.string() }))
-    .mutation(async ({input}) => {
-      console.log(input, 'input')
-      const res = await fetch(
-        "https://texttospeech.googleapis.com/v1/text:synthesize",
-        {
-          method: "POST",
-          headers: {
-            "x-goog-api-key": "AIzaSyCw2hAWJLBppGgmF0krh93dP-5dzibIn_I",
-            "Content-Type": "application/json; charset=utf-8",
-          },
-          body: JSON.stringify({
-            input: {
-              text: input.text,
-            },
-            voice: {
-              languageCode: input.locale,
-              ssmlGender: "FEMALE",
-            },
-            audioConfig: {
-              audioEncoding: "MP3",
-            },
-          }),
-        }
-      );
-
-      const data = await res.json();
-
-      const audio = data.audioContent;
-
-      const audioUrl = `data:audio/mp3;base64,${audio}`;
-      return audioUrl;
-    }),
 });

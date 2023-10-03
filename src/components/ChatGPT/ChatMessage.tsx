@@ -57,8 +57,6 @@ const ChatMessage = ({
 
   const theme = useMantineTheme();
 
-  const gtts = api.tts.get.useMutation();
-
   const getAudio = useMutation({
     mutationFn: googleTts,
     onSuccess: (audioUrl) => {

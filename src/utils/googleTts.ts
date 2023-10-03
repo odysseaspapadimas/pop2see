@@ -1,3 +1,5 @@
+import { env } from "src/env.mjs";
+
 export const googleTts = async ({
   text,
   locale,
@@ -10,7 +12,7 @@ export const googleTts = async ({
     {
       method: "POST",
       headers: {
-        "x-goog-api-key": "AIzaSyCw2hAWJLBppGgmF0krh93dP-5dzibIn_I",
+        "x-goog-api-key": env.NEXT_PUBLIC_GOOGLE_TTS_API_KEY,
         "Content-Type": "application/json; charset=utf-8",
       },
       body: JSON.stringify({
