@@ -32,6 +32,6 @@ export const googleTts = async ({
   const data = await res.json();
 
   const audio = data.audioContent;
-  const audioUrl = `data:audio/mpeg;base64,${audio}`;
+  const audioUrl = `data:audio/mp3;base64,${audio}`;
   return audioUrl;
 };

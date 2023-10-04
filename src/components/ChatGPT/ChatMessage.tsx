@@ -60,8 +60,6 @@ const ChatMessage = ({
   const getAudio = useMutation({
     mutationFn: googleTts,
     onSuccess: (audioUrl) => {
-      const audio = new AudioContext();
-      audio.resume();
       if (audioRef.current) {
         audioRef.current.src = audioUrl;
         audioRef.current.play();
