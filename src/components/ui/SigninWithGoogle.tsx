@@ -1,18 +1,20 @@
 import { signIn } from "next-auth/react";
+import { useTranslation } from "next-i18next";
 import { SVGProps } from "react";
 
 const SigninWithGoogle = () => {
+  const { t } = useTranslation("common");
   return (
     <div className="grid place-items-center p-4">
       <button
-        aria-label="Continue with google"
+        aria-label={t("google_sign_in")}
         role="button"
         onClick={() => void signIn("google")}
         className="flex items-center rounded-lg border border-gray-700 bg-white px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-offset-1"
       >
         <GoogleIcon className="h-6 w-6" />
         <p className="ml-4 text-base font-medium text-gray-700">
-          Continue with Google
+          {t("google_sign_in")}
         </p>
       </button>
     </div>
