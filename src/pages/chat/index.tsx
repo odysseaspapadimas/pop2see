@@ -26,7 +26,6 @@ const ChatGPT: NextPageWithAuthAndLayout = ({}) => {
   const { setInput, formRef } = useContext(ChatLayoutContext);
 
   const handleSelect = (prompt: string) => {
-    console.log("hi");
     setInput(prompt);
     setTimeout(() => {
       formRef?.current?.requestSubmit();

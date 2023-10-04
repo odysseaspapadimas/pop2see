@@ -9,10 +9,8 @@ import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { pollyTts } from "src/utils/polly";
 import Braille from "./Braille";
 import { i18n } from "next-i18next";
-import { api } from "src/utils/api";
 import { googleTts } from "src/utils/googleTts";
 
 type Props = {
