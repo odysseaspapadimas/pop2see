@@ -4,6 +4,8 @@
     "select_label": "Select Language"
   },
 
+  "google_sign_in": "Continue with Google",
+
   "navlinks": {
     "chat": "Chat",
     "qr": "QR Scanner",
