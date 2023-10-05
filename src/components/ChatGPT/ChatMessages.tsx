@@ -45,7 +45,7 @@ const ChatMessages = () => {
   return (
     <>
       <Head>
-        <title>{chat.data ? `${chat.data.name} - Chat` : "Chat"}</title>
+        <title>{chat.data?.name ? `${chat.data.name} - Chat` : "Chat"}</title>
       </Head>
       {isChatLoading ? (
         <Center className="h-full">
