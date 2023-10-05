@@ -12,6 +12,7 @@ import {
 } from "openai/resources/chat";
 
 import { PrismaRoleSchema } from "src/utils/prismaRoles";
+import OpenAI from "openai";
 // import { currentLocale } from "src/lib/utils";
 
 const MODEL = "gpt-3.5-turbo-16k-0613";
@@ -184,12 +185,12 @@ export default async function handler(req: NextRequest) {
     function_call,
   });
 
-  try {
-    const stream = OpenAIStream(response, {
-      experimental_onFunctionCall: async (
-        { name, arguments: args },
-        createFunctionCallMessages
-      ) => {
+  const stream = OpenAIStream(response, {
+    experimental_onFunctionCall: async (
+      { name, arguments: args },
+      createFunctionCallMessages
+    ) => {
+      try {
         console.log(name, args, "onFunctionCall");
         if (name === "get_current_weather") {
           const location = args.location as string;
@@ -309,91 +310,88 @@ export default async function handler(req: NextRequest) {
             functions,
           });
         }
-      },
-      onStart: async () => {
-        //save prompt on db
-        if (
-          extraMessages.length === 1 ||
-          (promptString && extraMessages.length === 2)
-        )
-          return;
-
-        const message = extraMessages.at(-1)!;
-
-        console.log(message.content, message.role, "onStart");
-        if (message.role === "function" || !message.content) return;
-
-        await prisma.message.create({
-          data: {
-            id: message.id,
-            content: message.content,
-            role: PrismaRoleSchema(message.role),
-            chatId,
-          },
-        });
-      },
-      // onCompletion: async (completion) => {
-      //   //save completion on db
-
-      // },
-      onFinal: async (completion) => {
-        console.log(completion, "oncomplete");
-        try {
-          const parsed = JSON.parse(completion);
-          if (parsed.function_call) return;
-        } catch (error) {}
-        await prisma.message.create({
-          data: {
-            content: completion,
-            role: "ASSISTANT",
-            chatId,
-          },
-        });
-
-        if (!chatName) {
-          const result = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",
-            messages: [
-              {
-                role: "system",
-                content: `Given the first two messages: [${
-                  messages[messages[0]?.role === "user" ? 0 : 1]?.content //if first message is not user, then first one is system
-                }, ${completion}], name this conversation with a maximum of 6 words.`,
-              },
-            ],
-          });
-
-          const systemMessage = result.choices[0];
-
-          if (!systemMessage || !systemMessage.message) {
-            throw new Error("No system message returned from OpenAI");
+      } catch (error) {
+        if (error instanceof OpenAI.APIError) {
+          if (error.code === "context_length_exceeded") {
+            return "An error occured, the limit for this conversation has been reached. Please start a new conversation.";
+          } else {
+            return "An error occured, please try again later or start a new conversation.";
           }
-
-          await prisma.chat.update({
-            where: {
-              id: chatId,
-            },
-            data: {
-              name: systemMessage.message.content,
-            },
-          });
         }
-      },
-    });
+      }
+    },
+    onStart: async () => {
+      //save prompt on db
+      if (
+        extraMessages.length === 1 ||
+        (promptString && extraMessages.length === 2)
+      )
+        return;
 
-    return new StreamingTextResponse(stream);
-  } catch (error) {
-    console.error(error, "error");
+      const message = extraMessages.at(-1)!;
 
-    const stream = mockStream(
-      "Unfortunately this conversation has reached its message limit, please start a new chat"
-    );
-    return new StreamingTextResponse(stream);
-  }
-  //Respond with the stream
+      console.log(message.content, message.role, "onStart");
+      if (message.role === "function" || !message.content) return;
 
-  //const stream = OpenAIStream(response);
-  //return new StreamingTextResponse(stream);
+      await prisma.message.create({
+        data: {
+          id: message.id,
+          content: message.content,
+          role: PrismaRoleSchema(message.role),
+          chatId,
+        },
+      });
+    },
+    // onCompletion: async (completion) => {
+    //   //save completion on db
+
+    // },
+    onFinal: async (completion) => {
+      console.log(completion, "oncomplete");
+      try {
+        const parsed = JSON.parse(completion);
+        if (parsed.function_call) return;
+      } catch (error) {}
+      await prisma.message.create({
+        data: {
+          content: completion,
+          role: "ASSISTANT",
+          chatId,
+        },
+      });
+
+      if (!chatName) {
+        const result = await openai.chat.completions.create({
+          model: "gpt-3.5-turbo",
+          messages: [
+            {
+              role: "system",
+              content: `Given the first two messages: [${
+                messages[messages[0]?.role === "user" ? 0 : 1]?.content //if first message is not user, then first one is system
+              }, ${completion}], name this conversation with a maximum of 6 words.`,
+            },
+          ],
+        });
+
+        const systemMessage = result.choices[0];
+
+        if (!systemMessage || !systemMessage.message) {
+          throw new Error("No system message returned from OpenAI");
+        }
+
+        await prisma.chat.update({
+          where: {
+            id: chatId,
+          },
+          data: {
+            name: systemMessage.message.content,
+          },
+        });
+      }
+    },
+  });
+
+  return new StreamingTextResponse(stream);
 }
 
 const mockStream = (message: string) => {

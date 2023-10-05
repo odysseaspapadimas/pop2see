@@ -94,7 +94,6 @@ const ChatsLayout = ({ children }: Props) => {
         },
         {
           options: { body: { chatId: id } },
-          function_call: functionCallHandler,
         }
       );
     },
@@ -292,7 +291,6 @@ const ChatsLayout = ({ children }: Props) => {
       },
       {
         options: { body: { chatId } },
-        function_call: functionCallHandler,
       }
     );
   };
