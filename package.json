@@ -64,6 +64,7 @@
     "react-audio-voice-recorder": "^1.2.1",
     "react-dom": "18.2.0",
     "react-webcam": "^7.1.1",
+    "resend": "^1.1.0",
     "superjson": "1.12.2",
     "tailwind-merge": "^1.14.0",
     "tesseract.js": "^4.1.1",

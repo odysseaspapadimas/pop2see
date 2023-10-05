@@ -12,7 +12,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { PromptOptionsType } from "prisma/generated/zod";
 import { env } from "src/env.mjs";
 import { prisma } from "src/server/db";
-import { User } from "@prisma/client";
+import { Resend } from "resend";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
@@ -45,19 +45,19 @@ export type SessionUpdate = (data?: any) => Promise<Session | null>;
  */
 export const authOptions: NextAuthOptions = {
   callbacks: {
-    jwt: async({token}) => {
+    jwt: async ({ token }) => {
       return token;
     },
-    session: async ({ session, user, token}) => {
-      if(token) {
-       const user = {
+    session: async ({ session, user, token }) => {
+      if (token) {
+        const user = {
           id: "clkqpr3810000qk0ha2kzli5o",
           email: "preview@account.com",
           name: "Preview Account",
           image: "https://avatars.githubusercontent.com/u/26507069?v=4",
           showBraille: false,
           promptOptions: [],
-        }
+        };
 
         return {
           ...session,
@@ -102,6 +102,16 @@ export const authOptions: NextAuthOptions = {
         });
       }
     },
+    async createUser({ user }) {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+
+      resend.emails.send({
+        from: "auth@resend.dev",
+        to: process.env.RESEND_EMAIL!,
+        subject: `New User`,
+        html: `<p>New user just signed up ${user.name} \n ${user.email}</p>`,
+      });
+    },
   },
   adapter: PrismaAdapter(prisma),
   providers: [
@@ -110,8 +120,7 @@ export const authOptions: NextAuthOptions = {
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     }),
     CredentialsProvider({
-      credentials: {
-      },
+      credentials: {},
       async authorize() {
         return Promise.resolve({
           id: "clkqpr3810000qk0ha2kzli5o",
@@ -137,8 +146,12 @@ export const authOptions: NextAuthOptions = {
     signIn: "/signin",
   },
   session: {
-    strategy: process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development" ? "jwt" : "database",
-  }
+    strategy:
+      process.env.VERCEL_ENV === "preview" ||
+      process.env.NODE_ENV === "development"
+        ? "jwt"
+        : "database",
+  },
 };
 
 /**
