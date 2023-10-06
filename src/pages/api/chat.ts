@@ -394,6 +394,7 @@ export default async function handler(req: NextRequest) {
         }
       },
     });
+    return new StreamingTextResponse(stream);
   } catch (error) {
     if (error instanceof OpenAI.APIError) {
       let stream;
