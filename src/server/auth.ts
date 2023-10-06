@@ -12,7 +12,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { PromptOptionsType } from "prisma/generated/zod";
 import { env } from "src/env.mjs";
 import { prisma } from "src/server/db";
-import { Resend } from "resend";
+import { IncomingWebhook } from "@slack/webhook";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
@@ -103,13 +103,9 @@ export const authOptions: NextAuthOptions = {
       }
     },
     async createUser({ user }) {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-
-      resend.emails.send({
-        from: "auth@resend.dev",
-        to: process.env.RESEND_EMAIL!,
-        subject: `New User`,
-        html: `<p>New user just signed up ${user.name} \n ${user.email}</p>`,
+      const webhook = new IncomingWebhook(process.env.SLACK_WEBHOOK_URL!);
+      webhook.send({
+        text: `New user just signed up ${user.name}\n${user.email}`,
       });
     },
   },
