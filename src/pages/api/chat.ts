@@ -177,28 +177,87 @@ export default async function handler(req: NextRequest) {
 
   //console.log(currentLocale(req), "current locale");
 
-  const response = await openai.chat.completions.create({
-    model: MODEL,
-    stream: true,
-    messages: messages,
-    functions,
-    function_call,
-  });
+  try {
+    const response = await openai.chat.completions.create({
+      model: MODEL,
+      stream: true,
+      messages: messages,
+      functions,
+      function_call,
+    });
 
-  const stream = OpenAIStream(response, {
-    experimental_onFunctionCall: async (
-      { name, arguments: args },
-      createFunctionCallMessages
-    ) => {
-      try {
-        console.log(name, args, "onFunctionCall");
-        if (name === "get_current_weather") {
-          const location = args.location as string;
+    const stream = OpenAIStream(response, {
+      experimental_onFunctionCall: async (
+        { name, arguments: args },
+        createFunctionCallMessages
+      ) => {
+        try {
+          console.log(name, args, "onFunctionCall");
+          if (name === "get_current_weather") {
+            const location = args.location as string;
 
-          if (!location) {
+            if (!location) {
+              const newMessages = createFunctionCallMessages(
+                "In order to provide you with accurate weather information, could you please provide the name of a city or a specific location"
+              );
+              return openai.chat.completions.create({
+                //@ts-ignore
+                messages: [...messages, ...newMessages],
+                stream: true,
+                model: MODEL,
+                functions,
+              });
+            }
+
+            const weatherData = await getWeather({ location });
+
+            const newMessages = createFunctionCallMessages(weatherData);
+
+            return openai.chat.completions.create({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: MODEL,
+              functions,
+            });
+          } else if (name === "get_drug_info") {
+            const { id, name } = args as { id?: string; name?: string };
+
+            if (!id && !name) {
+              const newMessages = createFunctionCallMessages(
+                "Please provide either a drug id or name"
+              );
+              return openai.chat.completions.create({
+                //@ts-ignore
+                messages: [...messages, ...newMessages],
+                stream: true,
+                model: MODEL,
+                functions,
+              });
+            }
+
+            const drug = await prisma.drug.findFirst({
+              where: {
+                id: id || undefined,
+                name: name?.toUpperCase() || undefined,
+              },
+            });
+
+            if (!drug) {
+              const newMessages = createFunctionCallMessages("No drug found");
+              return openai.chat.completions.create({
+                //@ts-ignore
+                messages: [...messages, ...newMessages],
+                stream: true,
+                model: MODEL,
+                functions,
+              });
+            }
+
             const newMessages = createFunctionCallMessages(
-              "In order to provide you with accurate weather information, could you please provide the name of a city or a specific location"
+              JSON.stringify(drug)
             );
+
             return openai.chat.completions.create({
               //@ts-ignore
               messages: [...messages, ...newMessages],
@@ -206,26 +265,47 @@ export default async function handler(req: NextRequest) {
               model: MODEL,
               functions,
             });
-          }
+          } else if (name === "get_hospital_info") {
+            const { name } = args as { name?: string };
 
-          const weatherData = await getWeather({ location });
+            if (!name) {
+              const newMessages = createFunctionCallMessages(
+                "Please provide a hospital name"
+              );
+              return openai.chat.completions.create({
+                //@ts-ignore
+                messages: [...messages, ...newMessages],
+                stream: true,
+                model: MODEL,
+                functions,
+              });
+            }
 
-          const newMessages = createFunctionCallMessages(weatherData);
+            const hospital = await prisma.hospital.findFirst({
+              where: {
+                name: name.toUpperCase(),
+              },
+              include: {
+                clinics: true,
+              },
+            });
 
-          return openai.chat.completions.create({
-            //@ts-ignore
-            messages: [...messages, ...newMessages],
-            stream: true,
-            model: MODEL,
-            functions,
-          });
-        } else if (name === "get_drug_info") {
-          const { id, name } = args as { id?: string; name?: string };
+            if (!hospital) {
+              const newMessages =
+                createFunctionCallMessages("No hospital found");
+              return openai.chat.completions.create({
+                //@ts-ignore
+                messages: [...messages, ...newMessages],
+                stream: true,
+                model: MODEL,
+                functions,
+              });
+            }
 
-          if (!id && !name) {
             const newMessages = createFunctionCallMessages(
-              "Please provide either a drug id or name"
+              JSON.stringify(hospital)
             );
+
             return openai.chat.completions.create({
               //@ts-ignore
               messages: [...messages, ...newMessages],
@@ -234,164 +314,101 @@ export default async function handler(req: NextRequest) {
               functions,
             });
           }
-
-          const drug = await prisma.drug.findFirst({
-            where: {
-              id: id || undefined,
-              name: name?.toUpperCase() || undefined,
-            },
-          });
-
-          if (!drug) {
-            const newMessages = createFunctionCallMessages("No drug found");
-            return openai.chat.completions.create({
-              //@ts-ignore
-              messages: [...messages, ...newMessages],
-              stream: true,
-              model: MODEL,
-              functions,
-            });
-          }
-
-          const newMessages = createFunctionCallMessages(JSON.stringify(drug));
-
-          return openai.chat.completions.create({
-            //@ts-ignore
-            messages: [...messages, ...newMessages],
-            stream: true,
-            model: MODEL,
-            functions,
-          });
-        } else if (name === "get_hospital_info") {
-          const { name } = args as { name?: string };
-
-          if (!name) {
-            const newMessages = createFunctionCallMessages(
-              "Please provide a hospital name"
-            );
-            return openai.chat.completions.create({
-              //@ts-ignore
-              messages: [...messages, ...newMessages],
-              stream: true,
-              model: MODEL,
-              functions,
-            });
-          }
-
-          const hospital = await prisma.hospital.findFirst({
-            where: {
-              name: name.toUpperCase(),
-            },
-            include: {
-              clinics: true,
-            },
-          });
-
-          if (!hospital) {
-            const newMessages = createFunctionCallMessages("No hospital found");
-            return openai.chat.completions.create({
-              //@ts-ignore
-              messages: [...messages, ...newMessages],
-              stream: true,
-              model: MODEL,
-              functions,
-            });
-          }
-
-          const newMessages = createFunctionCallMessages(
-            JSON.stringify(hospital)
-          );
-
-          return openai.chat.completions.create({
-            //@ts-ignore
-            messages: [...messages, ...newMessages],
-            stream: true,
-            model: MODEL,
-            functions,
-          });
-        }
-      } catch (error) {
-        if (error instanceof OpenAI.APIError) {
-          if (error.code === "context_length_exceeded") {
-            return "An error occured, the limit for this conversation has been reached. Please start a new conversation.";
-          } else {
-            return "An error occured, please try again later or start a new conversation.";
+        } catch (error) {
+          if (error instanceof OpenAI.APIError) {
+            if (error.code === "context_length_exceeded") {
+              return "An error occured, the limit for this conversation has been reached. Please start a new conversation.";
+            } else {
+              return "An error occured, please try again later or start a new conversation.";
+            }
           }
         }
-      }
-    },
-    onStart: async () => {
-      //save prompt on db
-      if (
-        extraMessages.length === 1 ||
-        (promptString && extraMessages.length === 2)
-      )
-        return;
+      },
+      onStart: async () => {
+        //save prompt on db
+        if (
+          extraMessages.length === 1 ||
+          (promptString && extraMessages.length === 2)
+        )
+          return;
 
-      const message = extraMessages.at(-1)!;
+        const message = extraMessages.at(-1)!;
 
-      console.log(message.content, message.role, "onStart");
-      if (message.role === "function" || !message.content) return;
+        console.log(message.content, message.role, "onStart");
+        if (message.role === "function" || !message.content) return;
 
-      await prisma.message.create({
-        data: {
-          id: message.id,
-          content: message.content,
-          role: PrismaRoleSchema(message.role),
-          chatId,
-        },
-      });
-    },
-    // onCompletion: async (completion) => {
-    //   //save completion on db
-
-    // },
-    onFinal: async (completion) => {
-      console.log(completion, "oncomplete");
-      try {
-        const parsed = JSON.parse(completion);
-        if (parsed.function_call) return;
-      } catch (error) {}
-      await prisma.message.create({
-        data: {
-          content: completion,
-          role: "ASSISTANT",
-          chatId,
-        },
-      });
-
-      if (!chatName) {
-        const result = await openai.chat.completions.create({
-          model: "gpt-3.5-turbo",
-          messages: [
-            {
-              role: "system",
-              content: `Given the first two messages: [${
-                messages[messages[0]?.role === "user" ? 0 : 1]?.content //if first message is not user, then first one is system
-              }, ${completion}], name this conversation with a maximum of 6 words.`,
-            },
-          ],
-        });
-
-        const systemMessage = result.choices[0];
-
-        if (!systemMessage || !systemMessage.message) {
-          throw new Error("No system message returned from OpenAI");
-        }
-
-        await prisma.chat.update({
-          where: {
-            id: chatId,
-          },
+        await prisma.message.create({
           data: {
-            name: systemMessage.message.content,
+            id: message.id,
+            content: message.content,
+            role: PrismaRoleSchema(message.role),
+            chatId,
           },
         });
-      }
-    },
-  });
+      },
+      // onCompletion: async (completion) => {
+      //   //save completion on db
 
-  return new StreamingTextResponse(stream);
+      // },
+      onFinal: async (completion) => {
+        console.log(completion, "oncomplete");
+        try {
+          const parsed = JSON.parse(completion);
+          if (parsed.function_call) return;
+        } catch (error) {}
+        await prisma.message.create({
+          data: {
+            content: completion,
+            role: "ASSISTANT",
+            chatId,
+          },
+        });
+
+        if (!chatName) {
+          const result = await openai.chat.completions.create({
+            model: "gpt-3.5-turbo",
+            messages: [
+              {
+                role: "system",
+                content: `Given the first two messages: [${
+                  messages[messages[0]?.role === "user" ? 0 : 1]?.content //if first message is not user, then first one is system
+                }, ${completion}], name this conversation with a maximum of 6 words.`,
+              },
+            ],
+          });
+
+          const systemMessage = result.choices[0];
+
+          if (!systemMessage || !systemMessage.message) {
+            throw new Error("No system message returned from OpenAI");
+          }
+
+          await prisma.chat.update({
+            where: {
+              id: chatId,
+            },
+            data: {
+              name: systemMessage.message.content,
+            },
+          });
+        }
+      },
+    });
+  } catch (error) {
+    if (error instanceof OpenAI.APIError) {
+      let stream;
+      if (error.code === "context_length_exceeded") {
+        stream = mockStream(
+          "An error occured, the limit for this conversation has been reached. Please start a new conversation."
+        );
+      } else {
+        stream = mockStream(
+          "An error occured, please try again later or start a new conversation."
+        );
+      }
+      return new StreamingTextResponse(stream);
+    }
+  }
 }
 
 const mockStream = (message: string) => {
