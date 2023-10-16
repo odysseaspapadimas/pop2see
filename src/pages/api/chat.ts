@@ -110,6 +110,26 @@ export const functions: ChatCompletionCreateParams.Function[] = [
     },
   },
   {
+    name: "get_clinic_name",
+    description: "Get the exact name of the clinic in a hospital",
+    parameters: {
+      type: "object",
+      properties: {
+        hospital_name: {
+          type: "string",
+          description:
+            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ", "Νοσοκομείο Υγεία"]',
+        },
+        clinic_name: {
+          type: "string",
+          description:
+            "The name of the clinic. Do not infer the name from the user's input. Do not include the word 'clinic' in the name.",
+        },
+      },
+      required: ["hospital_name"],
+    },
+  },
+  {
     name: "get_clinic_info",
     description: "Get specific information about a clinic in a hospital",
     parameters: {
@@ -123,7 +143,7 @@ export const functions: ChatCompletionCreateParams.Function[] = [
         clinic_name: {
           type: "string",
           description:
-            "The name of the clinic. Do not infer the name from the user's input. Do not include the word 'clinic' in the name.",
+            "The name of the clinic. Do not include the word 'clinic' in the name.",
         },
       },
       required: ["hospital_name"],
@@ -336,71 +356,63 @@ export default async function handler(req: NextRequest) {
               model: MODEL,
               functions,
             });
-          } else if (name === "get_clinic_info") {
+          } else if (name === "get_clinic_name") {
             const { hospital_name, clinic_name } = args as {
               hospital_name?: string;
               clinic_name?: string;
             };
 
-            console.log(
-              hospital_name,
-              clinic_name,
-              "hospital_name, clinic_name"
-            );
-
-            if (!clinic_name) {
-              const hospital = await prisma.hospital.findFirst({
-                where: {
-                  name: hospital_name,
-                },
-                include: {
-                  clinics: {
-                    select: {
-                      name: true,
-                    },
+            const hospital = await prisma.hospital.findFirst({
+              where: {
+                name: hospital_name,
+              },
+              include: {
+                clinics: {
+                  select: {
+                    name: true,
                   },
                 },
-              });
-              console.log(`
-              ${
-                hospital?.name
-              } has the following clinics: ${hospital?.clinics.map(
+              },
+            });
+
+            const newMessages = createFunctionCallMessages(
+              `Infer the clinic <${clinic_name}> from the following list: ${hospital?.clinics.map(
                 (clinic) => clinic.name
-              )}
-            `);
-              const newMessages = createFunctionCallMessages(
-                `Infer the clinic from the following list: ${hospital?.clinics.map(
-                  (clinic) => clinic.name
-                )}`
-              );
-              return openai.chat.completions.create({
-                //@ts-ignore
-                messages: [...messages, ...newMessages],
-                stream: true,
-                model: MODEL,
-                functions,
-              });
-            } else {
-              console.log("get clinic info");
-              const clinic = await prisma.clinic.findFirst({
-                where: {
-                  name: clinic_name,
+              )}`
+            );
+            return openai.chat.completions.create({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: MODEL,
+              functions,
+            });
+          } else if (name === "get_clinic_info") {
+            const { hospital_name, clinic_name } = args as {
+              hospital_name?: string;
+              clinic_name?: string;
+            };
+            const clinic = await prisma.clinic.findFirst({
+              where: {
+                name: clinic_name,
+                hospital: {
+                  name: hospital_name,
                 },
-              });
+              },
+            });
 
-              console.log(clinic, "clinic");
+            console.log(clinic, "clinic");
 
-              const newMessages = createFunctionCallMessages(
-                JSON.stringify(clinic)
-              );
-              return openai.chat.completions.create({
-                //@ts-ignore
-                messages: [...messages, ...newMessages],
-                stream: true,
-                model: MODEL,
-                functions,
-              });
-            }
+            const newMessages = createFunctionCallMessages(
+              JSON.stringify(clinic)
+            );
+            return openai.chat.completions.create({
+              //@ts-ignore
+              messages: [...messages, ...newMessages],
+              stream: true,
+              model: MODEL,
+              functions,
+            });
           }
         } catch (error) {
           if (error instanceof OpenAI.APIError) {
