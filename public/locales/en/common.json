@@ -9,7 +9,8 @@
   "navlinks": {
     "chat": "Chat",
     "qr": "QR Scanner",
-    "detection": "Object Detection"
+    "detection": "Object Detection",
+    "medicine": "Medicine"
   },
 
   "chat": {

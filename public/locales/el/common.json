@@ -5,12 +5,12 @@
   },
 
   "google_sign_in": "Σύνδεση με Google",
-  
 
   "navlinks": {
     "chat": "Συνομιλίες",
     "qr": "QR Σκάνερ",
-    "detection": "Ανίχνευση Αντικειμένων"
+    "detection": "Ανίχνευση Αντικειμένων",
+    "medicine": "Φάρμακα"
   },
 
   "chat": {

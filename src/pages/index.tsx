@@ -1,5 +1,5 @@
 import { Button, Card } from "@mantine/core";
-import { IconMessageCircle, IconScanEye } from "@tabler/icons-react";
+import { IconMessageCircle, IconPill, IconScanEye } from "@tabler/icons-react";
 import { type NextPage } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -21,7 +21,13 @@ const Home: NextPage = () => {
         aria-label="Navigation links"
         className="flex w-full flex-col items-center justify-center space-y-4 p-4 sm:flex-row sm:space-x-8 sm:space-y-0"
       >
-        <Card aria-label= {t("navlinks.chat")} shadow="sm" radius="md" withBorder w={250}>
+        <Card
+          aria-label={t("navlinks.chat")}
+          shadow="sm"
+          radius="md"
+          withBorder
+          w={250}
+        >
           <div
             aria-hidden="true"
             className="flex items-center justify-center pb-3 pt-2"
@@ -31,6 +37,29 @@ const Home: NextPage = () => {
 
           <Button component={Link} href="/chat" fullWidth>
             {t("navlinks.chat")}
+          </Button>
+        </Card>
+        <Card
+          aria-label={t("navlinks.medicine")}
+          shadow="sm"
+          radius="md"
+          withBorder
+          w={250}
+        >
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-center pb-3 pt-2"
+          >
+            <IconPill size={32} />
+          </div>
+
+          <Button
+            component={Link}
+            href="/medicine"
+            fullWidth
+            className="whitespace-pre-line"
+          >
+            {t("navlinks.medicine")}
           </Button>
         </Card>
         <Card
