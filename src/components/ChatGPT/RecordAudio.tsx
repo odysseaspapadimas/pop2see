@@ -1,6 +1,7 @@
 import { useMantineTheme } from "@mantine/core";
 import { IconMicrophone } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
+import { i18n } from "next-i18next";
 //@ts-ignore
 import MicRecorder from "mic-recorder-to-mp3";
 
@@ -18,11 +19,13 @@ const RecordAudio = ({
   const getTranscript = async (audioData: Blob) => {
     console.log("rec complete");
 
+    const locale = i18n?.language ?? "en";
+
     const formData = new FormData();
 
     formData.append("file", audioData, "audio.mp3");
     formData.append("model", "whisper-1");
-    formData.append("language", "en");
+    formData.append("language", locale);
 
     console.log(formData, "formData");
 
