@@ -1,6 +1,6 @@
 import { useMantineTheme } from "@mantine/core";
 import { IconMicrophone } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 //@ts-ignore
 import MicRecorder from "mic-recorder-to-mp3";
 
@@ -59,8 +59,30 @@ const RecordAudio = ({
     oscillator.stop(audioContext.currentTime + 0.1); // Beep duration (in seconds)
   }
 
+  const [micAccess, setMicAccess] = useState("");
+
+  const checkMicAccess = async () => {
+    try {
+      const permissionStatus = await navigator.permissions.query({
+        // @ts-expect-error microphone is a valid permission name
+        name: "microphone",
+      });
+      setMicAccess(permissionStatus.state);
+    } catch (error) {
+      console.error("Error checking microphone access:", error);
+    }
+  };
+
+  useEffect(() => {
+    checkMicAccess();
+  }, []);
+
+  useEffect(() => {
+    console.log(micAccess, "micAccess");
+  }, [micAccess]);
+
   const handleClick = () => {
-    if (!recording) {
+    if (!recording && micAccess === "granted") {
       setRecording(true);
       generateBeep(1000);
       recorder
@@ -71,7 +93,7 @@ const RecordAudio = ({
         .catch((e: Error) => {
           console.error(e);
         });
-    } else {
+    } else if (recording && micAccess === "granted") {
       setRecording(false);
       generateBeep(750);
       recorder
@@ -95,6 +117,25 @@ const RecordAudio = ({
         })
         .catch((e: Error) => {
           console.log(e);
+        });
+    } else if (micAccess !== "granted") {
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then(() => {
+          setMicAccess("granted");
+          setRecording(true);
+          generateBeep(1000);
+          recorder
+            .start()
+            .then(() => {
+              // something else
+            })
+            .catch((e: Error) => {
+              console.error(e);
+            });
+        })
+        .catch(() => {
+          console.log("No mic for you!");
         });
     }
   };
