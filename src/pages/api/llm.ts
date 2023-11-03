@@ -12,6 +12,7 @@ export default async function handler() {
     "Brief", // string  in 'Description Type' Radio component
   ]);
 
+  //@ts-ignore TEMPORARY
   console.log(result.data);
 
   return result;
