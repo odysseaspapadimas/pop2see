@@ -4,6 +4,7 @@ import { userRouter } from "./routers/user";
 import { ttsRouter } from "./routers/tts";
 import { drugRouter } from "./routers/drug";
 import { kvRouter } from "./routers/kv";
+import { exampleRouter } from "./routers/example";
 
 /**
  * This is the primary router for your server.
@@ -16,6 +17,7 @@ export const appRouter = createTRPCRouter({
   tts: ttsRouter,
   drug: drugRouter,
   kv: kvRouter,
+  example: exampleRouter,
 });
 
 // export type definition of API
