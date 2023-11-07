@@ -10,7 +10,8 @@
     "chat": "Chat",
     "qr": "QR Scanner",
     "detection": "Object Detection",
-    "medicine": "Medicine"
+    "medicine": "Medicine",
+    "analysis": "Image Analysis"
   },
 
   "chat": {
@@ -40,5 +41,11 @@
     "text": "Text",
     "link": "Link",
     "placeholder": "Scan something!"
+  },
+
+  "analysis": {
+    "result": "Analysis result",
+    "capture": "Capture Image",
+    "switch_camera": "Switch Camera"
   }
 }

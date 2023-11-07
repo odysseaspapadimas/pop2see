@@ -28,7 +28,7 @@ import { ChatLayoutContext } from "src/pages/chat";
 import Vision from "./Vision";
 import { getBase64 } from "src/lib/utils";
 import { MessageRole } from "src/utils/prismaRoles";
-import ImagePredict from "./ImagePredict";
+import ImagePredict from "./ImageAnalysis";
 
 type Props = {
   children: React.ReactNode;
@@ -464,7 +464,7 @@ const ChatsLayout = ({ children }: Props) => {
 
       <Vision opened={visionOpened} close={closeVision} append={append} />
 
-      <ImagePredict opened={predictOpened} close={closePredict} append={append} />
+      <ImagePredict opened={predictOpened} close={closePredict} />
     </div>
   );
 };

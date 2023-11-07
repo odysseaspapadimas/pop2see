@@ -1,5 +1,10 @@
 import { Button, Card } from "@mantine/core";
-import { IconMessageCircle, IconPill, IconScanEye } from "@tabler/icons-react";
+import {
+  IconAnalyze,
+  IconMessageCircle,
+  IconPill,
+  IconScanEye,
+} from "@tabler/icons-react";
 import { type NextPage } from "next";
 import Head from "next/head";
 import Link from "next/link";
@@ -60,6 +65,29 @@ const Home: NextPage = () => {
             className="whitespace-pre-line"
           >
             {t("navlinks.medicine")}
+          </Button>
+        </Card>
+        <Card
+          aria-label={t("navlinks.analysis")}
+          shadow="sm"
+          radius="md"
+          withBorder
+          w={250}
+        >
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-center pb-3 pt-2"
+          >
+            <IconAnalyze size={32} />
+          </div>
+
+          <Button
+            component={Link}
+            href="/analysis"
+            fullWidth
+            className="whitespace-pre-line"
+          >
+            {t("navlinks.analysis")}
           </Button>
         </Card>
         <Card

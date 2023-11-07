@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { client } from "@gradio/client";
 
 import {
   createTRPCRouter,
@@ -17,16 +16,5 @@ export const exampleRouter = createTRPCRouter({
     }),
   getSecretMessage: protectedProcedure.query(() => {
     return "you can now see this secret message!";
-  }),
-  llm: publicProcedure.query(async () => {
-    const res = await fetch("http://localhost:8000/", {
-      method: "POST",
-      body: JSON.stringify({
-        hello: "world",
-      }),
-    });
-    const data = await res.json();
-
-    return data;
   }),
 });
