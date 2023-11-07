@@ -21,8 +21,8 @@ dependencies:
     specifier: ^5.0.1
     version: 5.0.1
   '@gradio/client':
-    specifier: ^0.5.2
-    version: 0.5.2
+    specifier: ^0.6.0
+    version: 0.6.0
   '@mantine/core':
     specifier: ^6.0.21
     version: 6.0.21(@emotion/react@11.11.1)(@mantine/hooks@6.0.21)(@types/react@18.2.17)(react-dom@18.2.0)(react@18.2.0)
@@ -1002,8 +1002,8 @@ packages:
       - supports-color
     dev: false
 
-  /@gradio/client@0.5.2:
-    resolution: {integrity: sha512-aQk3FEJt3R/7d7Xul0KqSUDqh0rwgQQwTXBuLS5qHuf861ym7bJcm/kDqqBgyu3/9pxAsybSdgA/G0QyZSBKgA==}
+  /@gradio/client@0.6.0:
+    resolution: {integrity: sha512-32hebS7FlHfqkt1z8hp8ixLThkdAkMQSFeL5bBBQvgM+1kiM6u/J2jV/rjGJFi3szmkyG8/NiE+yBdHkRhoM8A==}
     engines: {node: '>=18.0.0'}
     dependencies:
       bufferutil: 4.0.8

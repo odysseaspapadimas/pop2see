@@ -28,6 +28,7 @@ import { ChatLayoutContext } from "src/pages/chat";
 import Vision from "./Vision";
 import { getBase64 } from "src/lib/utils";
 import { MessageRole } from "src/utils/prismaRoles";
+import ImagePredict from "./ImagePredict";
 
 type Props = {
   children: React.ReactNode;
@@ -68,6 +69,9 @@ const ChatsLayout = ({ children }: Props) => {
     useDisclosure(false);
 
   const [visionOpened, { open: openVision, close: closeVision }] =
+    useDisclosure(false);
+
+  const [predictOpened, { open: openPredict, close: closePredict }] =
     useDisclosure(false);
 
   const [file, setFile] = useState<File | null>(null);
@@ -221,6 +225,25 @@ const ChatsLayout = ({ children }: Props) => {
 
         return functionResponse;
       }
+    } else if (functionCall.name === "get_image_analysis") {
+      const functionResponse: ChatRequest = {
+        messages: [
+          ...chatMessages,
+          {
+            id: nanoid(),
+            name: "get_image_analysis",
+            role: "function" as const,
+            content: "",
+          },
+        ],
+      };
+
+      const timer = setTimeout(() => {
+        openPredict();
+        clearTimeout(timer);
+      }, 2000);
+
+      return functionResponse;
     }
   };
 
@@ -440,6 +463,8 @@ const ChatsLayout = ({ children }: Props) => {
       <QRScanner opened={qrModalOpened} close={closeQrModal} append={append} />
 
       <Vision opened={visionOpened} close={closeVision} append={append} />
+
+      <ImagePredict opened={predictOpened} close={closePredict} append={append} />
     </div>
   );
 };

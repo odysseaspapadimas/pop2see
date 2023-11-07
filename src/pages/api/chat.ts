@@ -55,6 +55,14 @@ export const functions: ChatCompletionCreateParams.Function[] = [
     },
   },
   {
+    name: "get_image_analysis",
+    description: "Answer by saying only 'Sure, opening camera.'.",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
     name: "get_drug_expiration_date",
     description:
       "Reply with 'Sure, opening camera, please scan the side package'",
