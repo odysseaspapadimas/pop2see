@@ -6,6 +6,8 @@
 
   "google_sign_in": "Continue with Google",
 
+  "loading": "Loading",
+
   "navlinks": {
     "chat": "Chat",
     "qr": "QR Scanner",

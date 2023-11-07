@@ -59,8 +59,12 @@ const AnalysisPage = () => {
       <Head>
         <title>{t("navlinks.analysis")}</title>
       </Head>
-      <Container my={12} className="grid place-items-center">
+      <div aria-live="assertive" className="sr-only">
+        {loading && t("loading")}
+      </div>
+      <Container id="main-content" my={12} className="grid place-items-center">
         <Webcam
+          aria-label="camera"
           ref={webcamRef}
           audio={false}
           screenshotFormat="image/jpeg"
@@ -80,7 +84,7 @@ const AnalysisPage = () => {
               )
             }
           >
-            Switch Camera
+            {t("analysis.switch_camera")}
           </Button>
         </Group>
 
