@@ -5,16 +5,12 @@ import { Button, Container, Group } from "@mantine/core";
 import { Fragment, useCallback, useRef, useState } from "react";
 import Webcam from "react-webcam";
 import { useTranslation } from "next-i18next";
-
-type Result = {
-  description: Array<Array<string | null>>;
-  items: Array<{ description: string; bounding_boxes: Array<Array<number>> }>;
-};
+import { api } from "src/utils/api";
 
 const AnalysisPage = () => {
   const { t } = useTranslation("common");
 
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const [facingMode, setFacingMode] = useState<"user" | "environment">(
@@ -23,36 +19,24 @@ const AnalysisPage = () => {
 
   const webcamRef = useRef<Webcam>(null);
 
+  const getVision = api.chatgpt.vision.useMutation();
+
   const capture = useCallback(async () => {
     setLoading(true);
     const imgSrc = webcamRef.current?.getScreenshot();
 
     if (!imgSrc) return;
 
-    try {
-      const response = await fetch(
-        "https://kosmos-fastapi.onrender.com/predict",
-        {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(imgSrc.split(",")[1]),
-        }
-      );
+    const res = await getVision.mutateAsync({ image: imgSrc.split(",")[1]! });
 
-      // Handle the response from your FastAPI route
-      const data = (await response.json()) as Result;
+    console.log(res);
 
-      setResult(data);
+    setResult(
+      res.choices[0] ? res.choices[0].message.content : "Something went wrong"
+    );
 
-      setLoading(false);
-      // Handle the error
-    } catch (error) {
-      console.error("Error:", error);
-    }
-  }, [webcamRef]);
+    setLoading(false);
+  }, [webcamRef, getVision]);
 
   return (
     <>
@@ -88,14 +72,7 @@ const AnalysisPage = () => {
           </Button>
         </Group>
 
-        {result && (
-          <p aria-live="polite">
-            {t("analysis.result")}:{" "}
-            {result.description.map((line) => (
-              <Fragment key={line[0]}>{line[0]}</Fragment>
-            ))}
-          </p>
-        )}
+        <div dangerouslySetInnerHTML={{ __html: result ?? "" }}></div>
       </Container>
     </>
   );

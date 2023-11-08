@@ -8,6 +8,7 @@ import { getWeather } from "src/lib/server-functions";
 import { kv } from "@vercel/kv";
 import {
   ChatCompletionCreateParams,
+  ChatCompletionFunctionCallOption,
   ChatCompletionMessageParam,
 } from "openai/resources/chat";
 
@@ -196,14 +197,21 @@ export default async function handler(req: NextRequest) {
     promptString,
   }: {
     messages: Message[];
-    function_call: ChatCompletionCreateParams.FunctionCallOption;
+    function_call: ChatCompletionFunctionCallOption;
     chatId: string;
     chatName: string;
     promptString: string | undefined;
   } = await req.json();
 
+  //if it's a function it has a name
   const messages: ChatCompletionMessageParam[] = extraMessages.map(
-    ({ content, role, name }) => ({ content, role, name })
+    ({ content, role, name }) => {
+      if (role === "function") {
+        return { content, role, name: name! };
+      } else {
+        return { content, role };
+      }
+    }
   );
 
   const kvRes: { name: string; content: string; messageId: string }[] | null =

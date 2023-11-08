@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "src/server/api/trpc";
+import { openai } from "src/utils/openai";
 
 export const chatgptRouter = createTRPCRouter({
   // sendMessage: protectedProcedure
@@ -203,5 +204,39 @@ export const chatgptRouter = createTRPCRouter({
       const weatherData = await weatherResult.json();
 
       return weatherData;
+    }),
+  vision: protectedProcedure
+    .input(z.object({ image: z.string() }))
+    .mutation(async ({ input }) => {
+      const res = await openai.chat.completions.create({
+        model: "gpt-4-vision-preview",
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Whats in this image? Be descriptive. For each significant item recognized, wrap this word in <b> tags. Example: The image shows a <b>man</b> in front of a neutral-colored <b>wall</b>. He has short hair, wears <b>glasses</b>, and is donning a pair of over-ear <b>headphones</b>.",
+                // The text prompt includes instructions for the OpenAI model to
+                // describe the image and format the response in a certain way.
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  // Attach the base64 image data to the request, formatted as a
+                  // data URL.
+                  url: `data:image/jpeg;base64,${input.image}`,
+                  detail: "high",
+                },
+              },
+            ],
+          },
+        ],
+        max_tokens: 300, // Set a limit on the number of tokens (words) the model should generate.
+      });
+
+      console.log("hi");
+
+      return res;
     }),
 });
