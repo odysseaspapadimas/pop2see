@@ -72,7 +72,10 @@ const AnalysisPage = () => {
           </Button>
         </Group>
 
-        <div dangerouslySetInnerHTML={{ __html: result ?? "" }}></div>
+        <div
+          aria-live="assertive"
+          dangerouslySetInnerHTML={{ __html: result ?? "" }}
+        ></div>
       </Container>
     </>
   );

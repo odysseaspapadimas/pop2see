@@ -68,7 +68,11 @@ const ImagePredict = ({ opened, close }: Props) => {
           </Button>
         </Group>
 
-        <div dangerouslySetInnerHTML={{ __html: result ?? "" }} style={{maxWidth: webcamRef.current?.video?.videoWidth}}></div>
+        <div
+          aria-live="assertive"
+          dangerouslySetInnerHTML={{ __html: result ?? "" }}
+          style={{ maxWidth: webcamRef.current?.video?.videoWidth }}
+        ></div>
       </div>
     </Modal>
   );
