@@ -42,6 +42,9 @@ const ImagePredict = ({ opened, close }: Props) => {
 
   return (
     <Modal opened={opened} onClose={close} size="auto">
+      <div aria-live="assertive" className="sr-only">
+        {loading && t("loading")}
+      </div>
       <div className="grid place-items-center">
         <Webcam
           aria-label="camera"
