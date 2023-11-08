@@ -216,7 +216,7 @@ export const chatgptRouter = createTRPCRouter({
             content: [
               {
                 type: "text",
-                text: "Whats in this image? Be descriptive. For each significant item recognized, wrap this word in <b> tags. Example: The image shows a <b>man</b> in front of a neutral-colored <b>wall</b>. He has short hair, wears <b>glasses</b>, and is donning a pair of over-ear <b>headphones</b>.",
+                text: "Whats in this image? Be descriptive. Example: The image shows a man in front of a neutral-colored wall. He has short hair, wears glasses, and is donning a pair of over-ear headphones.",
                 // The text prompt includes instructions for the OpenAI model to
                 // describe the image and format the response in a certain way.
               },
@@ -226,7 +226,7 @@ export const chatgptRouter = createTRPCRouter({
                   // Attach the base64 image data to the request, formatted as a
                   // data URL.
                   url: `data:image/jpeg;base64,${input.image}`,
-                  detail: "high",
+                  detail: "low",
                 },
               },
             ],

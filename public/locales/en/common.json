@@ -48,6 +48,7 @@
   "analysis": {
     "result": "Analysis result",
     "capture": "Capture Image",
-    "switch_camera": "Switch Camera"
+    "switch_camera": "Switch Camera",
+    "close": "Close analysis"
   }
 }

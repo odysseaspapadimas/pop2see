@@ -41,7 +41,14 @@ const ImagePredict = ({ opened, close }: Props) => {
   }, [webcamRef, getVision]);
 
   return (
-    <Modal opened={opened} onClose={close} size="auto">
+    <Modal
+      opened={opened}
+      onClose={close}
+      size="auto"
+      closeButtonProps={{
+        "aria-label": t("analysis.close"),
+      }}
+    >
       <div aria-live="assertive" className="sr-only">
         {loading && t("loading")}
       </div>
@@ -71,11 +78,11 @@ const ImagePredict = ({ opened, close }: Props) => {
           </Button>
         </Group>
 
-        <div
-          aria-live="assertive"
-          dangerouslySetInnerHTML={{ __html: result ?? "" }}
-          style={{ maxWidth: webcamRef.current?.video?.videoWidth }}
-        ></div>
+        {result && (
+          <p aria-live="assertive">
+            {t("analysis.result")}: {result}
+          </p>
+        )}
       </div>
     </Modal>
   );
