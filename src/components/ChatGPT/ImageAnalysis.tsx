@@ -55,6 +55,7 @@ const ImagePredict = ({ opened, close }: Props) => {
       <div className="grid place-items-center">
         <Webcam
           aria-label="camera"
+          mirrored={facingMode === "user"}
           ref={webcamRef}
           audio={false}
           screenshotFormat="image/jpeg"

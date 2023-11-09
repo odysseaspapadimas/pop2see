@@ -49,6 +49,7 @@ const AnalysisPage = () => {
       <Container id="main-content" my={12} className="grid place-items-center">
         <Webcam
           aria-label="camera"
+          mirrored={facingMode === "user"}
           ref={webcamRef}
           audio={false}
           screenshotFormat="image/jpeg"
