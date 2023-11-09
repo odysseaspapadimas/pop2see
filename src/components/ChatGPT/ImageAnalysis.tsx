@@ -79,7 +79,10 @@ const ImagePredict = ({ opened, close }: Props) => {
         </Group>
 
         {result && (
-          <p aria-live="assertive">
+          <p
+            aria-live="assertive"
+            style={{ maxWidth: webcamRef.current?.video?.videoWidth }}
+          >
             {t("analysis.result")}: {result}
           </p>
         )}
