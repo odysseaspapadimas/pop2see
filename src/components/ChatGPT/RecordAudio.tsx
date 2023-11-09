@@ -80,10 +80,6 @@ const RecordAudio = ({
     checkMicAccess();
   }, []);
 
-  useEffect(() => {
-    console.log(micAccess, "micAccess");
-  }, [micAccess]);
-
   const handleClick = () => {
     if (!recording && micAccess === "granted") {
       setRecording(true);

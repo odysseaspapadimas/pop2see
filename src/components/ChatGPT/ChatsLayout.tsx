@@ -438,7 +438,6 @@ const ChatsLayout = ({ children }: Props) => {
                 if (messages.length === 0) {
                   handleFormSubmit(e);
                 } else {
-                  console.log(e.currentTarget, "e target");
                   handleSubmitChat(e);
                 }
 
