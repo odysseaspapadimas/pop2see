@@ -45,7 +45,7 @@ const Header = () => {
   const toggleShowBraille = api.user.toggleShowBraille.useMutation({
     onSuccess: () => updateSession(),
   });
-  const toggleShowTts = api.user.toggleShowBraille.useMutation({
+  const toggleShowTts = api.user.toggleShowTts.useMutation({
     onSuccess: () => updateSession(),
   });
 
