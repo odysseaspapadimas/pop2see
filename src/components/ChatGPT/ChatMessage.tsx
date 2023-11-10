@@ -16,6 +16,7 @@ type Props = {
   imageSrc: string;
   isLoadingResponse: boolean;
   showBraille: boolean;
+  showTts: boolean;
   file:
     | {
         content: string;
@@ -30,6 +31,7 @@ const ChatMessage = ({
   imageSrc,
   isLoadingResponse,
   showBraille,
+  showTts,
   file,
 }: Props) => {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -107,37 +109,39 @@ const ChatMessage = ({
             <p className="whitespace-pre-line">{message.content}</p>
           ) : message.role === "assistant" ? (
             <>
-              <div className="absolute right-3 top-3 flex items-center space-x-2">
-                {audioPaused ? (
-                  <ActionIcon
-                    loading={getAudio.isLoading}
-                    disabled={isLoadingResponse}
-                    onClick={() =>
-                      getAudio.mutate({
-                        content: message.content,
-                      })
-                    }
-                    aria-label="text to speech"
-                  >
-                    <IconVolume />
-                  </ActionIcon>
-                ) : (
-                  !audioPaused && (
+              {showTts && (
+                <div className="absolute right-3 top-3 flex items-center space-x-2">
+                  {audioPaused ? (
                     <ActionIcon
-                      onClick={() => {
-                        setAudioPaused(true);
-                        audioRef.current?.pause();
-                      }}
-                      aria-label="stop text to speech"
+                      loading={getAudio.isLoading}
+                      disabled={isLoadingResponse}
+                      onClick={() =>
+                        getAudio.mutate({
+                          content: message.content,
+                        })
+                      }
+                      aria-label="text to speech"
                     >
-                      <IconPlayerStopFilled />
+                      <IconVolume />
                     </ActionIcon>
-                  )
-                )}
+                  ) : (
+                    !audioPaused && (
+                      <ActionIcon
+                        onClick={() => {
+                          setAudioPaused(true);
+                          audioRef.current?.pause();
+                        }}
+                        aria-label="stop text to speech"
+                      >
+                        <IconPlayerStopFilled />
+                      </ActionIcon>
+                    )
+                  )}
 
-                {showBraille && <Braille message={message.content} />}
-                <audio ref={audioRef}></audio>
-              </div>
+                  {showBraille && <Braille message={message.content} />}
+                  <audio ref={audioRef}></audio>
+                </div>
+              )}
               {message.content.split("```").map((text, index) =>
                 index % 2 === 0 ? (
                   <p className="whitespace-pre-line" key={index}>

@@ -74,4 +74,15 @@ export const userRouter = createTRPCRouter({
     });
     return res;
   }),
+  toggleShowTts: protectedProcedure.mutation(async ({ ctx }) => {
+    const res = await ctx.prisma.user.update({
+      where: {
+        id: ctx.session.user.id,
+      },
+      data: {
+        showTts: !ctx.session.user.showTts,
+      },
+    });
+    return res;
+  }),
 });
