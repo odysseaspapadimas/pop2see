@@ -26,6 +26,7 @@ declare module "next-auth" {
       id: string;
       promptOptions?: PromptOptionsType[];
       showBraille: boolean;
+      showTts: boolean;
       // ...other properties
     } & DefaultSession["user"];
   }
@@ -33,6 +34,7 @@ declare module "next-auth" {
   interface User {
     promptOptions?: PromptOptionsType[];
     showBraille: boolean;
+    showTts: boolean;
   }
 }
 
@@ -56,6 +58,7 @@ export const authOptions: NextAuthOptions = {
           name: "Preview Account",
           image: "https://avatars.githubusercontent.com/u/26507069?v=4",
           showBraille: false,
+          showTts: false,
           promptOptions: [],
         };
 
@@ -124,6 +127,7 @@ export const authOptions: NextAuthOptions = {
           name: "Preview Account",
           image: "https://avatars.githubusercontent.com/u/26507069?v=4",
           showBraille: false,
+          showTts: false,
           promptOptions: [],
         });
       },

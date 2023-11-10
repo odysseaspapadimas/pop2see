@@ -45,6 +45,9 @@ const Header = () => {
   const toggleShowBraille = api.user.toggleShowBraille.useMutation({
     onSuccess: () => updateSession(),
   });
+  const toggleShowTts = api.user.toggleShowBraille.useMutation({
+    onSuccess: () => updateSession(),
+  });
 
   const handleLocaleChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const locale = e.target.value;
@@ -128,6 +131,18 @@ const Header = () => {
 
                         <Divider aria-hidden="true" />
 
+                        <Menu.Item
+                          onClick={() => toggleShowTts.mutate()}
+                          aria-label="Enable text to speech button"
+                        >
+                          <Group position="apart">
+                            <span>Enable Text-to-speech</span>
+                            <Checkbox
+                              checked={session?.user.showTts}
+                              readOnly
+                            />
+                          </Group>
+                        </Menu.Item>
                         <Menu.Item
                           onClick={() => toggleShowBraille.mutate()}
                           aria-label="Turn on braille display"

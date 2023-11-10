@@ -80,6 +80,7 @@ const ChatMessages = () => {
                     os !== "ios" &&
                     os !== "undetermined"
                   }
+                  showTts={session?.user.showTts ?? false}
                   file={
                     fileQuery.data &&
                     fileQuery.data.find((file) => file.messageId === message.id)
