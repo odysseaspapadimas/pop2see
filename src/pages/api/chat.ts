@@ -16,7 +16,7 @@ import { PrismaRoleSchema } from "src/utils/prismaRoles";
 import OpenAI from "openai";
 // import { currentLocale } from "src/lib/utils";
 
-const MODEL = "gpt-3.5-turbo-16k-0613";
+const MODEL = "gpt-4-1106-preview";
 
 const prisma = new PrismaClient();
 
