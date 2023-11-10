@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { openai } from "src/utils/openai";
 
 import { PrismaClient } from "@prisma/client/edge";
+import { withAccelerate } from "@prisma/extension-accelerate";
 
 import { getWeather } from "src/lib/server-functions";
 import { kv } from "@vercel/kv";
@@ -18,7 +19,7 @@ import OpenAI from "openai";
 
 const MODEL = "gpt-4-1106-preview";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient().$extends(withAccelerate());
 
 export const config = {
   runtime: "edge",
