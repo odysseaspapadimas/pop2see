@@ -241,7 +241,6 @@ export default async function handler(req: NextRequest) {
       function_call,
     });
 
-    //@ts-expect-error package error
     const stream = OpenAIStream(response, {
       experimental_onFunctionCall: async (
         { name, arguments: args },

@@ -29,8 +29,6 @@ const AnalysisPage = () => {
 
     const res = await getVision.mutateAsync({ image: imgSrc.split(",")[1]! });
 
-    console.log(res);
-
     setResult(
       res.choices[0] ? res.choices[0].message.content : "Something went wrong"
     );

@@ -235,8 +235,6 @@ export const chatgptRouter = createTRPCRouter({
         max_tokens: 300, // Set a limit on the number of tokens (words) the model should generate.
       });
 
-      console.log("hi");
-
       return res;
     }),
 });
