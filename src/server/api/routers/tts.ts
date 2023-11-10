@@ -1,51 +1,25 @@
 import { z } from "zod";
 
 import { createTRPCRouter, protectedProcedure } from "src/server/api/trpc";
-import { env } from "src/env.mjs";
-import { currentLocale } from "src/lib/utils";
+import { openai } from "src/utils/openai";
+import { bytesToBase64 } from "byte-base64";
 
 export const ttsRouter = createTRPCRouter({
   getAudio: protectedProcedure
     .input(z.object({ content: z.string() }))
     .mutation(async ({ input }) => {
-      const res = await fetch("https://play.ht/api/v1/convert", {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "content-type": "application/json",
-          AUTHORIZATION: env.PLAY_HT_SECRET,
-          "X-USER-ID": env.PLAY_HT_X_USER_ID,
-        },
-        body: JSON.stringify({
-          content: [input.content],
-          voice: "en-US-JennyNeural",
-        }),
+      const mp3 = await openai.audio.speech.create({
+        input: input.content,
+        model: "tts-1",
+        voice: "nova",
       });
 
-      const data = await res.json();
+      const buffer = Buffer.from(await mp3.arrayBuffer());
 
-      console.log(data, "data");
+      const base64string = bytesToBase64(buffer);
 
-      const url = `https://play.ht/api/v1/articleStatus?transcriptionId=${data.transcriptionId}`;
-      const options = {
-        method: "GET",
-        headers: {
-          accept: "application/json",
-          AUTHORIZATION: env.PLAY_HT_SECRET,
-          "X-USER-ID": env.PLAY_HT_X_USER_ID,
-        },
-      };
+      const audioUrl = `data:audio/mp3;base64,${base64string}`;
 
-      let result = { converted: false, audioUrl: "" };
-
-      while (!result.converted) {
-        const res2 = await fetch(url, options);
-
-        result = await res2.json();
-      }
-
-      console.log(result, "res");
-
-      return result;
+      return audioUrl;
     }),
 });

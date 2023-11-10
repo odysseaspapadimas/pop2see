@@ -5,13 +5,11 @@ import {
   IconPlayerStopFilled,
   IconVolume,
 } from "@tabler/icons-react";
-import { useMutation } from "@tanstack/react-query";
 import { Message } from "ai";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Braille from "./Braille";
-import { i18n } from "next-i18next";
-import { googleTts } from "src/utils/googleTts";
+import { api } from "src/utils/api";
 
 type Props = {
   message: Message;
@@ -55,8 +53,7 @@ const ChatMessage = ({
 
   const theme = useMantineTheme();
 
-  const getAudio = useMutation({
-    mutationFn: googleTts,
+  const getAudio = api.tts.getAudio.useMutation({
     onSuccess: (audioUrl) => {
       if (audioRef.current) {
         audioRef.current.src = audioUrl;
@@ -117,8 +114,7 @@ const ChatMessage = ({
                     disabled={isLoadingResponse}
                     onClick={() =>
                       getAudio.mutate({
-                        text: message.content,
-                        locale: i18n?.language || "en",
+                        content: message.content,
                       })
                     }
                     aria-label="text to speech"

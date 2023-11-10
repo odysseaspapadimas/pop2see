@@ -42,6 +42,7 @@
     "@vercel/kv": "^0.2.2",
     "@yudiel/react-qr-scanner": "^1.1.9",
     "ai": "^2.2.22",
+    "byte-base64": "^1.1.0",
     "class-variance-authority": "^0.6.1",
     "clsx": "^1.2.1",
     "copy-webpack-plugin": "^11.0.0",
