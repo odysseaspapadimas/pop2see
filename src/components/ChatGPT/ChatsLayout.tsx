@@ -5,6 +5,7 @@ import {
   CloseButton,
   Container,
   Divider,
+  Drawer,
   Loader,
   MediaQuery,
   Overlay,
@@ -339,7 +340,7 @@ const ChatsLayout = ({ children }: Props) => {
         </aside>
       </MediaQuery>
 
-      {/* <Drawer
+      <Drawer
         opened={navOpened}
         onClose={() => setNavOpened(false)}
         onClick={() => setNavOpened(false)}
@@ -368,9 +369,9 @@ const ChatsLayout = ({ children }: Props) => {
           chatId={chatId}
           handleDelete={handleDelete}
         />
-      </Drawer> */}
+      </Drawer>
 
-      {navOpened && (
+      {/* {navOpened && (
         <Overlay
           color="#000"
           opacity={0.5}
@@ -400,7 +401,7 @@ const ChatsLayout = ({ children }: Props) => {
           handleDelete={handleDelete}
           setNavOpened={setNavOpened}
         />
-      </div>
+      </div> */}
 
       <Container w="100%">
         <div className="flex items-center py-4 md:hidden">
