@@ -11,7 +11,9 @@ const ExamplePrompt = ({ handleSelect, prompt }: Props) => {
         w={300}
         sx={(theme) => ({
           backgroundColor:
-            theme.colorScheme === "light" ? theme.colors.blue[0] : theme.colors.dark[6],
+            theme.colorScheme === "light"
+              ? theme.colors.blue[0]
+              : theme.colors.dark[6],
           ":hover": {
             backgroundColor:
               theme.colorScheme === "dark"
@@ -20,7 +22,9 @@ const ExamplePrompt = ({ handleSelect, prompt }: Props) => {
           },
         })}
       >
-        <Text>{prompt} →</Text>
+        <Text>
+          {prompt} <span aria-hidden="true">→</span>
+        </Text>
       </Card>
     </button>
   );
