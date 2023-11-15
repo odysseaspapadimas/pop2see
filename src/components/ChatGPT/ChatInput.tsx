@@ -99,7 +99,7 @@ const ChatInput = ({
         rightSection={
           <TextAreaRightSection setInput={setInput} setFile={setFile} />
         }
-        rightSectionWidth={166}
+        rightSectionWidth={124.5}
       />
     </div>
   );
@@ -140,8 +140,8 @@ const TextAreaRightSection = ({ setInput, setFile }: RightSectionProps) => {
       </button>
 
       <RecordAudio setInput={setInput} />
-
-      <AddFile setFile={setFile} />
+      {/* Temporary disabled 
+      <AddFile setFile={setFile} /> */}
 
       <Menu position="top-end" offset={24} withinPortal withArrow>
         <Menu.Target>

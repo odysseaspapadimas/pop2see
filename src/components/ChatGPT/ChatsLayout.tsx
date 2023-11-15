@@ -325,8 +325,6 @@ const ChatsLayout = ({ children }: Props) => {
 
   const [navOpened, setNavOpened] = useState(false);
 
-  const drawerRef = useClickOutside(() => setNavOpened(false));
-
   return (
     <div id="main-content" className="flex">
       <MediaQuery smallerThan="sm" styles={{ display: "none" }}>
