@@ -50,5 +50,24 @@
     "capture": "Capture Image",
     "switch_camera": "Switch Camera",
     "close": "Close analysis"
+  },
+
+  "medicine": {
+    "camera": "Camera active, please scan the barcode of the medicine",
+    "drawer": {
+      "button": "Close information",
+      "title": "Drug Information",
+      "name": "Name",
+      "concentration": "Concentration",
+      "category": "Category",
+      "doses": "Doses",
+      "indications": "Indications",
+      "dosage": "Dosage",
+      "route": "Route",
+      "exp": "Expiration Date",
+      "exp_placeholder": "Scan the side of the package",
+      "null": "No information available"
+    },
+    "reopen": "View previous medicine info"
   }
 }
