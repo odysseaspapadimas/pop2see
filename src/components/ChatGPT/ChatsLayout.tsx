@@ -253,7 +253,7 @@ const ChatsLayout = ({ children }: Props) => {
     // input: chatInput,
     // setInput: setChatInput,
     handleInputChange,
-    // handleSubmit: handleSubmitChat,
+    handleSubmit: handleSubmitChats,
     isLoading,
     append,
   } = useChat({
