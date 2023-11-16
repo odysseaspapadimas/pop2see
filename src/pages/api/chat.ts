@@ -50,7 +50,7 @@ export const functions: ChatCompletionCreateParams.Function[] = [
   },
   {
     name: "scan_barcode",
-    description: "Answer by saying only 'Sure, opening QR Scanner shortly'.",
+    description: "Answer by saying only 'Sure, opening QR Scanner shortly' in the user's language",
     parameters: {
       type: "object",
       properties: {},
@@ -58,7 +58,7 @@ export const functions: ChatCompletionCreateParams.Function[] = [
   },
   {
     name: "get_image_analysis",
-    description: "Answer by saying only 'Sure, opening camera.'.",
+    description: "Answer by saying only 'Sure, opening camera.' in the user's language",
     parameters: {
       type: "object",
       properties: {},
