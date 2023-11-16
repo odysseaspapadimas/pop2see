@@ -6,6 +6,7 @@ import { Fragment, useCallback, useRef, useState } from "react";
 import Webcam from "react-webcam";
 import { useTranslation } from "next-i18next";
 import { api } from "src/utils/api";
+import { i18n } from "next-i18next";
 
 const AnalysisPage = () => {
   const { t } = useTranslation("common");
@@ -27,7 +28,10 @@ const AnalysisPage = () => {
 
     if (!imgSrc) return;
 
-    const res = await getVision.mutateAsync({ image: imgSrc.split(",")[1]! });
+    const res = await getVision.mutateAsync({
+      image: imgSrc.split(",")[1]!,
+      locale: i18n?.language ?? "en",
+    });
 
     setResult(
       res.choices[0] ? res.choices[0].message.content : "Something went wrong"

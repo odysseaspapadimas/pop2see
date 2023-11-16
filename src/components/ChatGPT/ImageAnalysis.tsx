@@ -1,5 +1,5 @@
 import { Button, Group, Modal } from "@mantine/core";
-import { useTranslation } from "next-i18next";
+import { i18n, useTranslation } from "next-i18next";
 import { useCallback, useRef, useState } from "react";
 import Webcam from "react-webcam";
 import { api } from "src/utils/api";
@@ -29,7 +29,10 @@ const ImagePredict = ({ opened, close }: Props) => {
 
     if (!imgSrc) return;
 
-    const res = await getVision.mutateAsync({ image: imgSrc.split(",")[1]! });
+    const res = await getVision.mutateAsync({
+      image: imgSrc.split(",")[1]!,
+      locale: i18n?.language ?? "en",
+    });
 
     setResult(
       res.choices[0] ? res.choices[0].message.content : "Something went wrong"
