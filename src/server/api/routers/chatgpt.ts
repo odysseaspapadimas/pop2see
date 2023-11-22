@@ -216,7 +216,7 @@ export const chatgptRouter = createTRPCRouter({
             content: [
               {
                 type: "text",
-                text: `Whats in this image? Be descriptive. Example: The image shows a man in front of a neutral-colored wall. He has short hair, wears glasses, and is donning a pair of over-ear headphones. Respond in the language based on this locale: ${input.locale}. If it looks like delivered food say it possibly comes from a delivery service like "e-food", if it's something electronic say it could come from an electronics store like "Kotsovolos"`,
+                text: `Whats in this image? Be descriptive. Example: The image shows a man in front of a neutral-colored wall. He has short hair, wears glasses, and is donning a pair of over-ear headphones. Respond in the language based on this locale: ${input.locale}.`,
                 // The text prompt includes instructions for the OpenAI model to
                 // describe the image and format the response in a certain way.
               },
