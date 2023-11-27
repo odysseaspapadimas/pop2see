@@ -37,7 +37,7 @@ const ChatGPT: NextPageWithAuthAndLayout = ({}) => {
       <Head>
         <title>Chat</title>
       </Head>
-      <Text size="lg" className="mt-10 sm:mt-20">
+      <Text size="lg" className="mt-10 sm:mt-20 text-center">
         {t("chat.heading")}
       </Text>
 
