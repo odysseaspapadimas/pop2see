@@ -76,7 +76,7 @@ const ImageAnalysis = () => {
 
         {messages.at(-1)?.role === "assistant" && (
           <p
-            aria-live="assertive"
+            aria-live={isLoading ? "off" : "assertive"}
             style={{
               maxWidth: router.pathname.includes("chat")
                 ? webcamRef.current?.video?.videoWidth
