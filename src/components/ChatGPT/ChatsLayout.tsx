@@ -2,13 +2,11 @@ import {
   Burger,
   Button,
   Center,
-  CloseButton,
   Container,
   Divider,
   Drawer,
   Loader,
   MediaQuery,
-  Overlay,
   ScrollArea,
   Text,
 } from "@mantine/core";
@@ -22,7 +20,7 @@ import { api } from "src/utils/api";
 import ChatInput from "./ChatInput";
 import { useChat } from "ai/react";
 import { ChatRequest, FunctionCallHandler, Message, nanoid } from "ai";
-import { useClickOutside, useDisclosure } from "@mantine/hooks";
+import { useDisclosure } from "@mantine/hooks";
 import QRScanner from "./QRScanner";
 import cuid from "cuid";
 import { ChatLayoutContext } from "src/pages/chat";
@@ -30,6 +28,8 @@ import Vision from "./Vision";
 import { getBase64 } from "src/lib/utils";
 import { MessageRole } from "src/utils/prismaRoles";
 import ImagePredict from "./ImageAnalysis";
+
+const TIMEOUT_DURATION = 3000;
 
 type Props = {
   children: React.ReactNode;
@@ -153,7 +153,7 @@ const ChatsLayout = ({ children }: Props) => {
         console.log("open qr scanner");
         openQrModal();
         clearTimeout(timer);
-      }, 2000);
+      }, TIMEOUT_DURATION);
 
       return functionResponse;
     } else if (functionCall.name === "get_drug_expiration_date") {
@@ -173,7 +173,7 @@ const ChatsLayout = ({ children }: Props) => {
         console.log("open vision");
         openVision();
         clearTimeout(timer);
-      }, 2000);
+      }, TIMEOUT_DURATION);
 
       return functionResponse;
     } else if (functionCall.name === "call_number") {
@@ -198,7 +198,7 @@ const ChatsLayout = ({ children }: Props) => {
         //open phone app
         setTimeout(() => {
           open(`tel:${args.number}`);
-        }, 3000);
+        }, TIMEOUT_DURATION);
 
         return functionResponse;
       }
@@ -222,7 +222,7 @@ const ChatsLayout = ({ children }: Props) => {
 
         setTimeout(() => {
           open(`geo:?q=${args.location}`);
-        }, 3000);
+        }, TIMEOUT_DURATION);
 
         return functionResponse;
       }
@@ -242,7 +242,7 @@ const ChatsLayout = ({ children }: Props) => {
       const timer = setTimeout(() => {
         openPredict();
         clearTimeout(timer);
-      }, 2000);
+      }, TIMEOUT_DURATION);
 
       return functionResponse;
     }
@@ -253,7 +253,7 @@ const ChatsLayout = ({ children }: Props) => {
     // input: chatInput,
     // setInput: setChatInput,
     handleInputChange,
-    handleSubmit: handleSubmitChats,
+    // handleSubmit: handleSubmitChats,
     isLoading,
     append,
   } = useChat({
