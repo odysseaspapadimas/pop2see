@@ -1,19 +1,14 @@
-import { Button, Group, Modal } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
+import { useChat } from "ai/react";
 import { i18n, useTranslation } from "next-i18next";
+import { useRouter } from "next/router";
 import { useCallback, useRef, useState } from "react";
 import Webcam from "react-webcam";
-import { api } from "src/utils/api";
 
-type Props = {
-  opened: boolean;
-  close: () => void;
-};
-
-const ImagePredict = ({ opened, close }: Props) => {
+const ImageAnalysis = () => {
   const { t } = useTranslation("common");
 
-  const [result, setResult] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const [facingMode, setFacingMode] = useState<"user" | "environment">(
     "environment"
@@ -21,37 +16,36 @@ const ImagePredict = ({ opened, close }: Props) => {
 
   const webcamRef = useRef<Webcam>(null);
 
-  const getVision = api.chatgpt.vision.useMutation();
+  // const getVision = api.chatgpt.vision.useMutation();
+
+  const { messages, append, isLoading, setMessages } = useChat({
+    api: "/api/chat-with-vision",
+  });
 
   const capture = useCallback(async () => {
-    setLoading(true);
     const imgSrc = webcamRef.current?.getScreenshot();
 
     if (!imgSrc) return;
 
-    const res = await getVision.mutateAsync({
-      image: imgSrc.split(",")[1]!,
-      locale: i18n?.language ?? "en",
-    });
+    setMessages([]);
 
-    setResult(
-      res.choices[0] ? res.choices[0].message.content : "Something went wrong"
+    append(
+      {
+        content: `Whats in this image? Be descriptive. Example: The image shows a man in front of a neutral-colored wall. He has short hair, wears glasses, and is donning a pair of over-ear headphones. Respond in the language based on this locale: ${
+          i18n?.language ?? "en"
+        }.`,
+        role: "user",
+      },
+      { data: { image: imgSrc.split(",")[1]! } }
     );
+  }, [webcamRef, append, setMessages]);
 
-    setLoading(false);
-  }, [webcamRef, getVision]);
+  console.log(messages, "messages");
 
   return (
-    <Modal
-      opened={opened}
-      onClose={close}
-      size="auto"
-      closeButtonProps={{
-        "aria-label": t("analysis.close"),
-      }}
-    >
+    <div>
       <div aria-live="assertive" className="sr-only">
-        {loading && t("loading")}
+        {isLoading && t("loading")}
       </div>
       <div className="grid place-items-center">
         <Webcam
@@ -66,7 +60,7 @@ const ImagePredict = ({ opened, close }: Props) => {
         />
 
         <Group py={16}>
-          <Button onClick={capture} loading={loading} loaderPosition="center">
+          <Button onClick={capture} loading={isLoading} loaderPosition="center">
             {t("analysis.capture")}
           </Button>
           <Button
@@ -80,16 +74,20 @@ const ImagePredict = ({ opened, close }: Props) => {
           </Button>
         </Group>
 
-        {result && (
+        {messages.at(-1)?.role === "assistant" && (
           <p
             aria-live="assertive"
-            style={{ maxWidth: webcamRef.current?.video?.videoWidth }}
+            style={{
+              maxWidth: router.pathname.includes("chat")
+                ? webcamRef.current?.video?.videoWidth
+                : "100%",
+            }}
           >
-            {t("analysis.result")}: {result}
+            {t("analysis.result")}: {messages.at(-1)?.content}
           </p>
         )}
       </div>
-    </Modal>
+    </div>
   );
 };
-export default ImagePredict;
+export default ImageAnalysis;

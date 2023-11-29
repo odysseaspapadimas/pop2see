@@ -41,7 +41,7 @@
     "@trpc/server": "10.18.0",
     "@vercel/kv": "^0.2.2",
     "@yudiel/react-qr-scanner": "^1.1.9",
-    "ai": "^2.2.22",
+    "ai": "^2.2.26",
     "barcode-detector": "^2.1.1",
     "byte-base64": "^1.1.0",
     "class-variance-authority": "^0.6.1",

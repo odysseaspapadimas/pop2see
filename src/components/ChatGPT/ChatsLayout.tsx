@@ -27,7 +27,7 @@ import { ChatLayoutContext } from "src/pages/chat";
 import Vision from "./Vision";
 import { getBase64 } from "src/lib/utils";
 import { MessageRole } from "src/utils/prismaRoles";
-import ImagePredict from "./ImageAnalysis";
+import ImageAnalysisModal from "./ImageAnalysisModal";
 
 const TIMEOUT_DURATION = 3000;
 
@@ -72,7 +72,7 @@ const ChatsLayout = ({ children }: Props) => {
   const [visionOpened, { open: openVision, close: closeVision }] =
     useDisclosure(false);
 
-  const [predictOpened, { open: openPredict, close: closePredict }] =
+  const [analysisOpened, { open: openAnalysis, close: closeAnalysis }] =
     useDisclosure(false);
 
   const [file, setFile] = useState<File | null>(null);
@@ -240,7 +240,7 @@ const ChatsLayout = ({ children }: Props) => {
       };
 
       const timer = setTimeout(() => {
-        openPredict();
+        openAnalysis();
         clearTimeout(timer);
       }, TIMEOUT_DURATION);
 
@@ -462,7 +462,7 @@ const ChatsLayout = ({ children }: Props) => {
 
       <Vision opened={visionOpened} close={closeVision} append={append} />
 
-      <ImagePredict opened={predictOpened} close={closePredict} />
+      <ImageAnalysisModal opened={analysisOpened} close={closeAnalysis} />
     </div>
   );
 };
