@@ -4,6 +4,7 @@ import { i18n, useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import { useCallback, useRef, useState } from "react";
 import Webcam from "react-webcam";
+import { api } from "src/utils/api";
 
 const ImageAnalysis = () => {
   const { t } = useTranslation("common");
@@ -22,6 +23,8 @@ const ImageAnalysis = () => {
     api: "/api/chat-with-vision",
   });
 
+  const getPrompt = api.chatgpt.getPrompt.useQuery();
+
   const capture = useCallback(async () => {
     const imgSrc = webcamRef.current?.getScreenshot();
 
@@ -31,14 +34,16 @@ const ImageAnalysis = () => {
 
     append(
       {
-        content: `Whats in this image? Be descriptive. Example: The image shows a man in front of a neutral-colored wall. He has short hair, wears glasses, and is donning a pair of over-ear headphones. Respond in the language based on this locale: ${
+        content: `${
+          getPrompt.data?.content
+        }. Respond in the language based on this locale: ${
           i18n?.language ?? "en"
         }.`,
         role: "user",
       },
       { data: { image: imgSrc.split(",")[1]! } }
     );
-  }, [webcamRef, append, setMessages]);
+  }, [webcamRef, append, setMessages, getPrompt.data]);
 
   console.log(messages, "messages");
 

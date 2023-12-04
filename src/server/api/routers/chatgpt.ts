@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "src/server/api/trpc";
 import { openai } from "src/utils/openai";
+import { prisma } from "src/server/db";
+
+const getPrompt = async () => {
+  const response = await prisma.prompt.findUnique({
+    where: {
+      id: "clpqq6nuc00006h0u6ho106q9",
+    },
+  });
+
+  return response;
+}
 
 export const chatgptRouter = createTRPCRouter({
   // sendMessage: protectedProcedure
@@ -208,6 +219,7 @@ export const chatgptRouter = createTRPCRouter({
   vision: protectedProcedure
     .input(z.object({ image: z.string(), locale: z.string() }))
     .mutation(async ({ input }) => {
+      const prompt = await getPrompt();
       const res = await openai.chat.completions.create({
         model: "gpt-4-vision-preview",
         messages: [
@@ -239,4 +251,28 @@ export const chatgptRouter = createTRPCRouter({
 
       return res;
     }),
+  editPrompt: protectedProcedure
+    .input(z.object({ prompt: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      const result = await ctx.prisma.prompt.update({
+        where: {
+          id: "clpqq6nuc00006h0u6ho106q9",
+        },
+        data: {
+          content: input.prompt,
+        },
+      });
+
+      return result;
+    }),
+
+  getPrompt: protectedProcedure.query(async ({ ctx }) => {
+    const result = await ctx.prisma.prompt.findUnique({
+      where: {
+        id: "clpqq6nuc00006h0u6ho106q9",
+      },
+    });
+
+    return result;
+  }),
 });

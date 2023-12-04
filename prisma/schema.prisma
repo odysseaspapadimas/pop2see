@@ -126,6 +126,12 @@ model Clinic {
     hospitalId String
 }
 
+model Prompt {
+    id String @id @default(cuid())
+
+    content String
+}
+
 enum Role {
     USER
     SYSTEM
