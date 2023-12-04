@@ -87,6 +87,7 @@ const ImageAnalysis = () => {
                 ? webcamRef.current?.video?.videoWidth
                 : "100%",
             }}
+            className="break-words whitespace-break-spaces"
           >
             {t("analysis.result")}: {messages.at(-1)?.content}
           </p>
