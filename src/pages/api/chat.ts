@@ -113,7 +113,7 @@ export const functions: ChatCompletionCreateParams.Function[] = [
         name: {
           type: "string",
           description:
-            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ", "Νοσοκομείο Υγεία"]',
+            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ", "Ygeia Hospital"]',
         },
       },
       required: ["name"],
@@ -128,7 +128,7 @@ export const functions: ChatCompletionCreateParams.Function[] = [
         hospital_name: {
           type: "string",
           description:
-            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ", "Νοσοκομείο Υγεία"]',
+            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ", "Ygeia Hospital"]',
         },
         clinic_name: {
           type: "string",
@@ -148,7 +148,7 @@ export const functions: ChatCompletionCreateParams.Function[] = [
         hospital_name: {
           type: "string",
           description:
-            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ", "Νοσοκομείο Υγεία"]',
+            'The name of the hospital, infer the hospital from this list: ["ΠΓΝΠ", "Ygeia Hospital"]',
         },
         clinic_name: {
           type: "string",

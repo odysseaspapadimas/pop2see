@@ -85,6 +85,28 @@ const Home: NextPage = () => {
             {t("navlinks.analysis")}
           </Button>
         </Card>
+        <Card
+          shadow="sm"
+          radius="md"
+          withBorder
+          w={250}
+        >
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-center pb-3 pt-2"
+          >
+            <IconAnalyze size={32} />
+          </div>
+
+          <Button
+            component={Link}
+            href="/prompt"
+            fullWidth
+            className="whitespace-pre-line"
+          >
+            Prompt
+          </Button>
+        </Card>
       </main>
     </>
   );
