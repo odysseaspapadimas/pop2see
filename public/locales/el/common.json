@@ -6,6 +6,12 @@
 
   "google_sign_in": "Σύνδεση με Google",
 
+  "auth": {
+    "password": "Εισάγετε κωδικό",
+    "button": "Σύνδεση",
+    "error": "Λάθος κωδικός"
+  },
+
   "loading": "Φόρτωση",
 
   "navlinks": {

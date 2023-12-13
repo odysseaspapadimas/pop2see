@@ -27,6 +27,7 @@ declare module "next-auth" {
       promptOptions?: PromptOptionsType[];
       showBraille: boolean;
       showTts: boolean;
+      authenticated: boolean;
       // ...other properties
     } & DefaultSession["user"];
   }
@@ -35,6 +36,7 @@ declare module "next-auth" {
     promptOptions?: PromptOptionsType[];
     showBraille: boolean;
     showTts: boolean;
+    authenticated: boolean;
   }
 }
 
@@ -60,6 +62,7 @@ export const authOptions: NextAuthOptions = {
           showBraille: false,
           showTts: false,
           promptOptions: [],
+          authenticated: true,
         };
 
         return {
@@ -129,6 +132,7 @@ export const authOptions: NextAuthOptions = {
           showBraille: false,
           showTts: false,
           promptOptions: [],
+          authenticated: true,
         });
       },
     }),

@@ -6,6 +6,12 @@
 
   "google_sign_in": "Continue with Google",
 
+  "auth": {
+    "password": "Enter password",
+    "button": "Connect",
+    "error": "Invalid password"
+  },
+
   "loading": "Loading",
 
   "navlinks": {

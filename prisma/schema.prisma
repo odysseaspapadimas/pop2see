@@ -52,6 +52,7 @@ model User {
     name          String?
     email         String?   @unique
     emailVerified DateTime?
+    authenticated Boolean   @default(false)
     image         String?
     accounts      Account[]
     sessions      Session[]
@@ -124,6 +125,12 @@ model Clinic {
 
     hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
     hospitalId String
+}
+
+model Prompt {
+    id String @id @default(cuid())
+
+    content String
 }
 
 enum Role {

@@ -1,11 +1,16 @@
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
 import { Center, Loader } from "@mantine/core";
+import AuthenticationPassword from "./AuthenticationPassword";
 
 export default function AuthGuard({ children }: { children: JSX.Element }) {
   const router = useRouter();
 
-  const { data: session, status } = useSession({
+  const {
+    data: session,
+    status,
+    update,
+  } = useSession({
     required: process.env.NODE_ENV === "production",
     onUnauthenticated() {
       // The user is not authenticated, handle it here.
@@ -24,9 +29,15 @@ export default function AuthGuard({ children }: { children: JSX.Element }) {
     );
   }
 
+  console.log(session);
+
   // if auth initialized with a valid user show protected page
-  if (!loading && session) {
-    return <>{children}</>;
+  if (session) {
+    if (!session.user.authenticated) {
+      return <AuthenticationPassword updateSession={update} />;
+    } else {
+      return <>{children}</>;
+    }
   }
 
   /* otherwise don't return anything, will do a redirect from useEffect */

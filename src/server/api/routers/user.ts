@@ -30,7 +30,23 @@ export const userRouter = createTRPCRouter({
       });
       return res;
     }),
-
+  authenticate: protectedProcedure
+    .input(z.object({ password: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      if (input.password === process.env.AUTH_PASSWORD) {
+        const res = await ctx.prisma.user.update({
+          where: {
+            id: ctx.session.user.id,
+          },
+          data: {
+            authenticated: true,
+          },
+        });
+        return res;
+      } else {
+        throw new Error("Incorrect password");
+      }
+    }),
   getPromptString: protectedProcedure.query(async ({ ctx }) => {
     const res = await ctx.prisma.user.findUnique({
       where: {
