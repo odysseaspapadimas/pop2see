@@ -13,9 +13,6 @@ const AuthenticationPassword = ({ updateSession }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const authenticate = api.user.authenticate.useMutation({
-    onError: (error) => {
-      console.error(error);
-    },
     onSuccess: () => {
       updateSession();
     },

