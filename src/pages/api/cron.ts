@@ -33,5 +33,6 @@ export default async function handler(
       text: res.choices[0].message.content,
     });
   }
+
   response.json({ message: "ok" });
 }
