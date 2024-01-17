@@ -34,5 +34,5 @@ export default async function handler(
     });
   }
 
-  response.json({ message: "ok" });
+  response.json({ message: "Message sent" });
 }
