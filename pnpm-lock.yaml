@@ -119,6 +119,9 @@ dependencies:
   cuid:
     specifier: ^3.0.0
     version: 3.0.0
+  dayjs:
+    specifier: ^1.11.10
+    version: 1.11.10
   eventsource-parser:
     specifier: ^1.0.0
     version: 1.0.0
@@ -4095,6 +4098,10 @@ packages:
 
   /data-uri-to-buffer@0.0.3:
     resolution: {integrity: sha512-Cp+jOa8QJef5nXS5hU7M1DWzXPEIoVR3kbV0dQuVGwROZg8bGf1DcCnkmajBTnvghTtSNMUdRrPjgaT6ZQucbw==}
+    dev: false
+
+  /dayjs@1.11.10:
+    resolution: {integrity: sha512-vjAczensTgRcqDERK0SR2XMwsF/tSvnvlv6VcF2GIhg6Sx4yOIt/irsr1RDJsKiIyBzJDpCoXiWWq28MqH2cnQ==}
     dev: false
 
   /debug@3.2.7:
