@@ -27,12 +27,10 @@ export default async function handler(
 
   console.log(res.choices[0]?.message, "res");
 
-  if (res.choices[0]?.message.content) {
-    const webhook = new IncomingWebhook(process.env.SLACK_GILDA_URL!);
-    webhook.send({
-      text: res.choices[0].message.content,
-    });
-  }
+  const webhook = new IncomingWebhook(process.env.SLACK_GILDA_URL!);
+  const webhookRes = await webhook.send({
+    text: res.choices[0]!.message.content!,
+  });
 
-  response.json({ message: "Message sent" });
+  response.json({ webhookRes });
 }
