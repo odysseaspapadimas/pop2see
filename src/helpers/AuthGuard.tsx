@@ -29,8 +29,6 @@ export default function AuthGuard({ children }: { children: JSX.Element }) {
     );
   }
 
-  console.log(session);
-
   // if auth initialized with a valid user show protected page
   if (session) {
     if (!session.user.authenticated) {

@@ -14,12 +14,21 @@ const withBundleAnalyzer = bundleAnalyzer({
 /** @type {import("next").NextConfig} */
 const config = {
   reactStrictMode: true,
+  redirects: async () => {
+    return [
+      {
+        source: "/discover",
+        destination: "/",
+        permanent: true,
+      },
+    ];
+  },
   webpack: (config, {}) => {
     config.resolve.extensions.push(".ts", ".tsx");
     config.resolve.fallback = { fs: false, path: false, crypto: false };
 
     config.plugins.push(
-      new NodePolyfillPlugin({excludeAliases: ['process']}),
+      new NodePolyfillPlugin({ excludeAliases: ["process"] }),
       new CopyPlugin({
         patterns: [
           {
@@ -37,7 +46,7 @@ const config = {
           {
             from: "./public/yolo",
             to: "static/chunks/pages",
-          }
+          },
         ],
       })
     );

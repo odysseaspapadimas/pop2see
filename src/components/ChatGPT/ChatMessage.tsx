@@ -13,6 +13,7 @@ import { api } from "src/utils/api";
 
 type Props = {
   message: Message;
+  image: string | null | undefined;
   imageSrc: string;
   isLoadingResponse: boolean;
   showBraille: boolean;
@@ -28,6 +29,7 @@ type Props = {
 
 const ChatMessage = ({
   message,
+  image,
   imageSrc,
   isLoadingResponse,
   showBraille,
@@ -172,6 +174,14 @@ const ChatMessage = ({
               <span>{file.name}</span>
               <IconFileTypePdf color="#F63F35" />
             </Group>
+          )}
+          {image && (
+            <Image
+              src={`data:image/jpeg;base64,${image}`}
+              alt="image"
+              width={200}
+              height={200}
+            />
           )}
         </div>
       </div>

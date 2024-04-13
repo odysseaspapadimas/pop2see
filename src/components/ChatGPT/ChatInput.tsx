@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconFileText } from "@tabler/icons-react";
 import { IconX } from "@tabler/icons-react";
 import { kv } from "@vercel/kv";
+import AddPhoto from "./AddPhoto";
 
 type ChatInputProps = {
   isLoading: boolean;
@@ -61,23 +62,7 @@ const ChatInput = ({
           </div>
         </Dropzone.Accept>
       </Dropzone> */}
-      {file && (
-        <div className="relative mb-2 flex w-fit space-x-2 rounded-md border bg-slate-800 p-2">
-          <IconX
-            className="absolute right-0 top-0 -translate-y-1/2 translate-x-1/2 cursor-pointer rounded-full bg-gray-400 p-[2px]"
-            color="black"
-            size={20}
-            onClick={() => setFile(null)}
-          />
-          <IconFileText size={32} className="self-center" />
-          <div className="flex flex-col">
-            <p className="font-semibold">{file.name}</p>
-            <p className="text-gray-500">
-              {file.type.split("/")[1]?.toUpperCase()}
-            </p>
-          </div>
-        </div>
-      )}
+
       <Textarea
         disabled={isLoading}
         value={input}
@@ -97,9 +82,13 @@ const ChatInput = ({
           }
         }}
         rightSection={
-          <TextAreaRightSection setInput={setInput} setFile={setFile} />
+          <TextAreaRightSection
+            setInput={setInput}
+            setFile={setFile}
+            formRef={formRef}
+          />
         }
-        rightSectionWidth={124.5}
+        rightSectionWidth={166}
       />
     </div>
   );
@@ -109,9 +98,14 @@ export default ChatInput;
 type RightSectionProps = {
   setInput: React.Dispatch<React.SetStateAction<string>>;
   setFile: React.Dispatch<React.SetStateAction<File | null>>;
+  formRef: React.RefObject<HTMLFormElement> | null;
 };
 
-const TextAreaRightSection = ({ setInput, setFile }: RightSectionProps) => {
+const TextAreaRightSection = ({
+  setInput,
+  setFile,
+  formRef,
+}: RightSectionProps) => {
   const utils = api.useContext();
 
   const getPromptOptions = api.user.getPromptOptions.useQuery();
@@ -139,6 +133,7 @@ const TextAreaRightSection = ({ setInput, setFile }: RightSectionProps) => {
         <IconSend className="cursor-pointer" />
       </button>
 
+      <AddPhoto setInput={setInput} formRef={formRef} />
       <RecordAudio setInput={setInput} />
       {/* Temporary disabled 
       <AddFile setFile={setFile} /> */}

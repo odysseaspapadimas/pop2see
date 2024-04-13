@@ -2,10 +2,13 @@ import { Button, Group } from "@mantine/core";
 import { useChat } from "ai/react";
 import { i18n, useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Webcam from "react-webcam";
+import { api } from "src/utils/api";
 
-const ImageAnalysis = () => {
+type ImageAnalysisProps = { chatId?: string };
+
+const ImageAnalysis = ({ chatId }: ImageAnalysisProps) => {
   const { t } = useTranslation("common");
 
   const router = useRouter();
@@ -17,10 +20,22 @@ const ImageAnalysis = () => {
   const webcamRef = useRef<Webcam>(null);
 
   // const getVision = api.chatgpt.vision.useMutation();
+  const utils = api.useContext();
 
   const { messages, append, isLoading, setMessages } = useChat({
     api: "/api/chat-with-vision",
+    id: chatId,
+    body: {
+      chatId,
+    },
+    onFinish: () => {
+      utils.chatgpt.getChat.invalidate({ chatId });
+    },
   });
+
+  useEffect(() => {
+    console.log(messages, "messages image modal", chatId, "chatid");
+  }, [messages, chatId]);
 
   const capture = useCallback(async () => {
     const imgSrc = webcamRef.current?.getScreenshot();
@@ -39,8 +54,6 @@ const ImageAnalysis = () => {
       { data: { image: imgSrc.split(",")[1]! } }
     );
   }, [webcamRef, append, setMessages]);
-
-  console.log(messages, "messages");
 
   return (
     <div>

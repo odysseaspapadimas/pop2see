@@ -11,11 +11,18 @@ import {
   Text,
 } from "@mantine/core";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
-import { useTranslation } from "next-i18next";
+import { i18n, useTranslation } from "next-i18next";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Chat } from "prisma/generated/zod";
-import { FormEvent, createContext, useContext, useMemo, useState } from "react";
+import {
+  FormEvent,
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { api } from "src/utils/api";
 import ChatInput from "./ChatInput";
 import { useChat } from "ai/react";
@@ -103,10 +110,31 @@ const ChatsLayout = ({ children }: Props) => {
       );
     },
     onSuccess: async ({}) => {
-      //
       utils.chatgpt.getChats.invalidate();
     },
   });
+
+  // const createChatWithImage = api.chatgpt.createChat.useMutation({
+  //   onMutate: async ({ id }) => {
+  //     router.push(`/chat/${id}`);
+  //   },
+  //   onSuccess: async ({ id }, { image }) => {
+  //     utils.chatgpt.getChats.invalidate();
+  //     utils.chatgpt.getChat.invalidate({ chatId: id }).then(() => {
+  //       append(
+  //         {
+  //           content: `Whats in this image? Be descriptive. Example: The image shows a man in front of a neutral-colored wall. He has short hair, wears glasses, and is donning a pair of over-ear headphones. Respond in the language based on this locale: ${
+  //             i18n?.language ?? "en"
+  //           }.`,
+  //           role: "user",
+  //           //@ts-ignore
+  //           image: image,
+  //         },
+  //         { data: { image: image! } }
+  //       );
+  //     });
+  //   },
+  // });
 
   const deleteChat = api.chatgpt.deleteChat.useMutation({
     onSuccess: () => {
@@ -240,6 +268,7 @@ const ChatsLayout = ({ children }: Props) => {
       };
 
       const timer = setTimeout(() => {
+        console.log(chat, "chat");
         openAnalysis();
         clearTimeout(timer);
       }, TIMEOUT_DURATION);
@@ -256,6 +285,7 @@ const ChatsLayout = ({ children }: Props) => {
     // handleSubmit: handleSubmitChats,
     isLoading,
     append,
+    setMessages,
   } = useChat({
     id: chatId,
     initialMessages: chat.data?.messages.map((message) => ({
@@ -277,6 +307,18 @@ const ChatsLayout = ({ children }: Props) => {
     experimental_onFunctionCall: functionCallHandler,
     sendExtraMessageFields: true,
   });
+
+  useEffect(() => {
+    if (!setMessages) return;
+
+    setMessages(
+      chat.data?.messages.map((message) => ({
+        content: message.content,
+        role: MessageRole(message.role),
+        id: message.id,
+      })) ?? []
+    );
+  }, [chat.data?.messages, setMessages]);
 
   const kvSet = api.kv.set.useMutation();
 
@@ -462,7 +504,11 @@ const ChatsLayout = ({ children }: Props) => {
 
       <Vision opened={visionOpened} close={closeVision} append={append} />
 
-      <ImageAnalysisModal opened={analysisOpened} close={closeAnalysis} />
+      <ImageAnalysisModal
+        opened={analysisOpened}
+        close={closeAnalysis}
+        chatId={chatId}
+      />
     </div>
   );
 };

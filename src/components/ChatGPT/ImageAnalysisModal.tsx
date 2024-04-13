@@ -5,9 +5,10 @@ import ImageAnalysis from "./ImageAnalysis";
 type Props = {
   opened: boolean;
   close: () => void;
+  chatId?: string;
 };
 
-const ImageAnalysisModal = ({ opened, close }: Props) => {
+const ImageAnalysisModal = ({ opened, close, chatId }: Props) => {
   const { t } = useTranslation("common");
 
   return (
@@ -19,7 +20,7 @@ const ImageAnalysisModal = ({ opened, close }: Props) => {
         "aria-label": t("analysis.close"),
       }}
     >
-      <ImageAnalysis />
+      <ImageAnalysis chatId={chatId} />
     </Modal>
   );
 };

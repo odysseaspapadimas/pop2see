@@ -17,7 +17,7 @@ import { PrismaRoleSchema } from "src/utils/prismaRoles";
 import OpenAI from "openai";
 // import { currentLocale } from "src/lib/utils";
 
-const MODEL = "gpt-4-1106-preview";
+const MODEL = "gpt-4-turbo-preview";
 
 const prisma = new PrismaClient().$extends(withAccelerate());
 

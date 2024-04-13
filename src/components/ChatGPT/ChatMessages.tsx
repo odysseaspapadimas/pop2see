@@ -28,9 +28,9 @@ const ChatMessages = () => {
       behavior,
     });
 
-  // useEffect(() => {
-  //   console.log(messages, "messages");
-  // }, [messages]);
+  useEffect(() => {
+    console.log(messages, "messages");
+  }, [messages]);
 
   useEffect(() => {
     if (!chat.isFetched) return;
@@ -65,6 +65,9 @@ const ChatMessages = () => {
                 <ChatMessage
                   key={message.id}
                   message={message}
+                  image={
+                    chat.data?.messages.find((m) => m.id === message.id)?.image
+                  }
                   imageSrc={
                     message.role === "user"
                       ? session?.user.image ?? "/avatar.png"
